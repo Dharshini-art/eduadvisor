@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAdvisor | Skill Assessment</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 24px;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+        }
+        .btn-category {
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .btn-category.active {
+            background-color: #4338ca;
+            color: white;
+            border-color: #4338ca;
+            box-shadow: 0 4px 15px rgba(67, 56, 202, 0.3);
+        }
+        .btn-category:hover:not(.active) {
+            background-color: #e5e7eb;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #e5e7eb;
+            margin-bottom: 12px;
+        }
+        .option-item:hover {
+            background-color: #f3f4f6;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .option-item.selected {
+            border-color: #4338ca;
+            background-color: #e0e7ff;
+            color: #4338ca;
+            font-weight: 600;
+        }
+        .option-item.correct {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #10b981;
+            font-weight: 700;
+        }
+        .option-item.incorrect {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #ef4444;
+            font-weight: 700;
+        }
+        .submit-btn {
+            background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.6);
+        }
+        .result-box {
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="container p-6 md:p-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-6 text-gray-800">Skill Assessment</h1>
+        <p class="text-center text-gray-500 mb-8">Choose a category to test your skills and get instant feedback!</p>
+
+        <!-- Category Selection -->
+        <div id="category-selection" class="flex flex-wrap justify-center gap-4 mb-10">
+            <button class="btn-category active" data-category="verbal">Verbal Reasoning</button>
+            <button class="btn-category" data-category="quantitative">Quantitative Aptitude</button>
+            <button class="btn-category" data-category="programming">Programming</button>
+            <button class="btn-category" data-category="analytical">Analytical Skills</button>
+            <button class="btn-category" data-category="creative">Creative Thinking</button>
+            <button class="btn-category" data-category="communication">Communication</button>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="card">
+            
+            <!-- Quiz questions will be dynamically inserted here -->
+            <div id="quiz-content">
+                <!-- Initial content/instructions -->
+                <div id="initial-screen" class="text-center">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Verbal Reasoning Quiz</h2>
+                    <p class="text-gray-600 mb-6">This section will test your ability to understand, analyze, and interpret written information. Click 'Start Quiz' when you are ready!</p>
+                    <button id="start-quiz-btn" class="submit-btn">Start Quiz</button>
+                </div>
+            </div>
+
+            <!-- Score and Result Section (Initially hidden) -->
+            <div id="result-screen" class="hidden text-center">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
+                <div class="result-box">
+                    <h3 class="text-xl font-bold text-gray-700">Your Score: <span id="final-score" class="text-purple-600">0/0</span></h3>
+                    <p id="result-message" class="mt-4 text-lg text-gray-600"></p>
+                </div>
+                <button id="restart-quiz-btn" class="submit-btn mt-6">Try Again</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Quiz Data - Questions, options, and correct answers
+        const quizData = {
+            verbal: [
+                {
+                    question: "Choose the word that is most similar in meaning to 'VEX'.",
+                    options: ["Confuse", "Annoy", "Soothe", "Amuse"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "Find the antonym for 'PLIABLE'.",
+                    options: ["Flexible", "Rigid", "Ductile", "Malleable"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "Read the sentence and find the error: 'He have gone to the store yesterday.'",
+                    options: ["He", "have gone", "to the store", "yesterday"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "Which of the following is a synonym for 'Ephemeral'?",
+                    options: ["Permanent", "Fleeting", "Eternal", "Constant"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "Identify the odd one out: 'Hammer, Screwdriver, Wrench, Nail'.",
+                    options: ["Hammer", "Screwdriver", "Wrench", "Nail"],
+                    correctAnswer: 3
+                }
+            ],
+            quantitative: [
+                {
+                    question: "If a train travels at 60 km/h, how long will it take to travel 240 km?",
+                    options: ["2 hours", "3 hours", "4 hours", "5 hours"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "What is 15% of 200?",
+                    options: ["15", "20", "30", "40"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "A box contains 5 red balls and 3 blue balls. What is the probability of picking a red ball?",
+                    options: ["3/8", "5/8", "1/2", "1/4"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "If x + 5 = 12, what is the value of x?",
+                    options: ["5", "7", "12", "17"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "The area of a square is 64 cm². What is the length of its side?",
+                    options: ["6 cm", "8 cm", "10 cm", "12 cm"],
+                    correctAnswer: 1
+                }
+            ],
+            programming: [
+                {
+                    question: "What is the output of `console.log(2 + '2')` in JavaScript?",
+                    options: ["4", "22", "NaN", "Error"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "Which keyword is used to define a function in Python?",
+                    options: ["function", "def", "func", "define"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "What does HTML stand for?",
+                    options: ["HyperText Markup Language", "Hyperlink and Text Markup Language", "Home Tool Markup Language", "Hyper Tool Multi Language"],
+                    correctAnswer: 0
+                },
+                {
+                    question: "Which of the following is not a primitive data type in Java?",
+                    options: ["int", "boolean", "String", "char"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "What is the purpose of a 'for' loop?",
+                    options: ["To execute code once", "To execute code only if a condition is true", "To execute a block of code a specified number of times", "To execute code indefinitely"],
+                    correctAnswer: 2
+                }
+            ],
+            analytical: [
+                {
+                    question: "If a = 5, b = 10, and c = 15, what is the value of (a + b) * c?",
+                    options: ["25", "75", "150", "225"],
+                    correctAnswer: 3
+                },
+                {
+                    question: "Find the missing number in the sequence: 2, 5, 9, 14, ?",
+                    options: ["18", "20", "22", "25"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "A is the father of B. C is the son of A. D is the brother of B. E is the mother of D. What is the relationship between E and C?",
+                    options: ["Mother", "Sister", "Wife", "Aunt"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "If 'CAB' is coded as 'X' and 'DEAF' is coded as 'B', what is 'EAT' coded as?",
+                    options: ["A", "B", "C", "D"],
+                    correctAnswer: 0
+                },
+                {
+                    question: "Complete the statement: 'As a bird is to a nest, so is a dog to a ____.'",
+                    options: ["House", "Kennel", "Leash", "Bone"],
+                    correctAnswer: 1
+                }
+            ],
+            creative: [
+                {
+                    question: "A paperclip can be used for its intended purpose. What is the most unconventional use for it?",
+                    options: ["Holding papers together", "A zipper pull", "Unlocking a door", "A tiny slingshot"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "What is a creative name for a coffee shop?",
+                    options: ["The Daily Grind", "Espresso Yourself", "Coffee Central", "Morning Brew"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "If you could invent a new color, what would you name it?",
+                    options: ["Red-blue", "Pebble", "Blurgle", "Sky-green"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "A simple line. How many different objects can you draw with just one line?",
+                    options: ["One", "Five", "Ten", "Unlimited"],
+                    correctAnswer: 3
+                },
+                {
+                    question: "What is a new and innovative way to learn a new language?",
+                    options: ["Flashcards", "A tutor", "A virtual reality app", "Duolingo"],
+                    correctAnswer: 2
+                }
+            ],
+            communication: [
+                {
+                    question: "What is the most effective way to start a presentation?",
+                    options: ["Jumping straight into the data", "Telling a personal story", "Asking a rhetorical question", "Stating your name and topic"],
+                    correctAnswer: 1
+                },
+                {
+                    question: "In a professional email, what is the best way to sign off?",
+                    options: ["Best regards,", "Cheers,", "Later,", "See you soon,"],
+                    correctAnswer: 0
+                },
+                {
+                    question: "Which of the following is an example of non-verbal communication?",
+                    options: ["Speaking loudly", "Writing a letter", "Maintaining eye contact", "Sending a text message"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "What is the key to active listening?",
+                    options: ["Planning your response", "Interrupting with your thoughts", "Focusing on the speaker and their message", "Nodding occasionally"],
+                    correctAnswer: 2
+                },
+                {
+                    question: "If you disagree with a colleague, what is the most appropriate way to express your opinion?",
+                    options: ["Publicly announce your disagreement", "Keep your opinion to yourself", "Politely state your perspective and provide a different solution", "Tell your manager"],
+                    correctAnswer: 2
+                }
+            ]
+        };
+
+        // DOM elements
+        const categorySelection = document.getElementById('category-selection');
+        const quizContent = document.getElementById('quiz-content');
+        const resultScreen = document.getElementById('result-screen');
+        const finalScoreSpan = document.getElementById('final-score');
+        const resultMessageP = document.getElementById('result-message');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const restartQuizBtn = document.getElementById('restart-quiz-btn');
+
+        // Quiz state variables
+        let currentCategory = 'verbal';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = -1;
+        let quizInProgress = false;
+
+        // Function to render the questions for the current category
+        function renderQuestion() {
+            // Hide result screen and ensure quiz content is visible
+            resultScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+
+            const questions = quizData[currentCategory];
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Generate the HTML for the current question
+            let questionHtml = `
+                <div class="mb-6">
+                    <p class="text-sm text-gray-500 mb-2">Question ${currentQuestionIndex + 1} of ${questions.length}</p>
+                    <h2 class="text-xl font-bold text-gray-800">${currentQuestion.question}</h2>
+                </div>
+                <div id="options-container" class="space-y-3">
+            `;
+            currentQuestion.options.forEach((option, index) => {
+                questionHtml += `
+                    <div class="option-item" data-index="${index}">
+                        <p class="flex-grow">${String.fromCharCode(65 + index)}. ${option}</p>
+                    </div>
+                `;
+            });
+            questionHtml += `
+                </div>
+                <div class="mt-8 text-center">
+                    <button id="submit-answer-btn" class="submit-btn" disabled>Next Question</button>
+                </div>
+            `;
+            quizContent.innerHTML = questionHtml;
+            selectedOption = -1; // Reset selected option
+            quizInProgress = true;
+
+            // Add event listeners to the new options
+            const optionsContainer = document.getElementById('options-container');
+            const submitBtn = document.getElementById('submit-answer-btn');
+
+            optionsContainer.addEventListener('click', (e) => {
+                const optionItem = e.target.closest('.option-item');
+                if (optionItem) {
+                    // Remove 'selected' class from all options
+                    document.querySelectorAll('.option-item').forEach(item => item.classList.remove('selected'));
+                    // Add 'selected' class to the clicked option
+                    optionItem.classList.add('selected');
+                    selectedOption = parseInt(optionItem.dataset.index);
+                    submitBtn.disabled = false; // Enable the submit button
+                }
+            });
+
+            // Add event listener for the submit button
+            submitBtn.addEventListener('click', () => {
+                if (selectedOption !== -1) {
+                    checkAnswer();
+                }
+            });
+        }
+
+        // Function to check the user's answer and move to the next question
+        function checkAnswer() {
+            const questions = quizData[currentCategory];
+            const currentQuestion = questions[currentQuestionIndex];
+            const optionsContainer = document.getElementById('options-container');
+            const submitBtn = document.getElementById('submit-answer-btn');
+            
+            // Disable further clicks on options
+            optionsContainer.style.pointerEvents = 'none';
+
+            // Mark the correct and incorrect answers
+            const optionItems = document.querySelectorAll('.option-item');
+            optionItems.forEach((item, index) => {
+                if (index === currentQuestion.correctAnswer) {
+                    item.classList.add('correct');
+                } else if (index === selectedOption) {
+                    item.classList.add('incorrect');
+                }
+                item.classList.remove('selected');
+            });
+
+            // Update score if correct
+            if (selectedOption === currentQuestion.correctAnswer) {
+                score++;
+            }
+
+            // Prepare for the next question or result screen
+            currentQuestionIndex++;
+            submitBtn.textContent = currentQuestionIndex < questions.length ? 'Next Question' : 'View Results';
+            submitBtn.onclick = () => {
+                if (currentQuestionIndex < questions.length) {
+                    renderQuestion();
+                } else {
+                    displayResult();
+                }
+            };
+        }
+
+        // Function to display the final result screen
+        function displayResult() {
+            quizContent.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const questions = quizData[currentCategory];
+            finalScoreSpan.textContent = `${score}/${questions.length}`;
+            let message = '';
+
+            // Generate a message based on the score
+            const percentage = (score / questions.length) * 100;
+            if (percentage >= 80) {
+                message = 'Great job! Your skills in this area are excellent.';
+            } else if (percentage >= 50) {
+                message = 'Good effort! You have a solid foundation, but there is room for improvement.';
+            } else {
+                message = 'Keep practicing! Reviewing the basics will help you improve your score.';
+            }
+            resultMessageP.textContent = message;
+        }
+
+        // Function to start a new quiz
+        function startQuiz() {
+            score = 0;
+            currentQuestionIndex = 0;
+            renderQuestion();
+        }
+
+        // Event listener for category tabs
+        categorySelection.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-category');
+            if (btn) {
+                // Update active class
+                document.querySelectorAll('.btn-category').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update quiz category and reset state
+                currentCategory = btn.dataset.category;
+                score = 0;
+                currentQuestionIndex = 0;
+                quizInProgress = false;
+
+                // Show initial screen with new title and description
+                let title = '';
+                let description = '';
+                switch (currentCategory) {
+                    case 'verbal':
+                        title = 'Verbal Reasoning Quiz';
+                        description = 'This section will test your ability to understand, analyze, and interpret written information. Click \'Start Quiz\' when you are ready!';
+                        break;
+                    case 'quantitative':
+                        title = 'Quantitative Aptitude Quiz';
+                        description = 'This section will assess your numerical and mathematical skills, including problem-solving and logical reasoning. Click \'Start Quiz\' when you are ready!';
+                        break;
+                    case 'programming':
+                        title = 'Programming Quiz';
+                        description = 'This section evaluates your basic programming concepts, logic, and syntax knowledge. Click \'Start Quiz\' when you are ready!';
+                        break;
+                    case 'analytical':
+                        title = 'Analytical Skills Quiz';
+                        description = 'This quiz assesses your ability to think logically and solve complex problems. Click \'Start Quiz\' when you are ready!';
+                        break;
+                    case 'creative':
+                        title = 'Creative Thinking Quiz';
+                        description = 'This quiz challenges you to think innovatively and come up with unique solutions. Click \'Start Quiz\' when you are ready!';
+                        break;
+                    case 'communication':
+                        title = 'Communication Skills Quiz';
+                        description = 'This section evaluates your ability to express yourself clearly and effectively. Click \'Start Quiz\' when you are ready!';
+                        break;
+                }
+
+                quizContent.innerHTML = `
+                    <div id="initial-screen" class="text-center">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">${title}</h2>
+                        <p class="text-gray-600 mb-6">${description}</p>
+                        <button id="start-quiz-btn" class="submit-btn">Start Quiz</button>
+                    </div>
+                `;
+                
+                document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+            }
+        });
+
+        // Event listeners for quiz control buttons
+        startQuizBtn.addEventListener('click', startQuiz);
+        restartQuizBtn.addEventListener('click', () => {
+            // Revert to initial state
+            quizInProgress = false;
+            quizContent.classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            // Re-render the initial screen for the current category
+            categorySelection.querySelector(`.btn-category[data-category="${currentCategory}"]`).click();
+        });
+
+    </script>
+</body>
+</html>

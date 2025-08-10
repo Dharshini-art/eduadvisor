@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAdvisor | Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for user icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            /* Smooth transition for theme changes */
+        }
+
+        /* Custom scrollbar for content area */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+
+        .dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* Custom background gradients for light and dark modes */
+        body.light-theme {
+            background: linear-gradient(to right, #FF6B6B, #FFD93D);
+            /* Pink to Yellowish-Orange */
+        }
+
+        body.dark-theme {
+            background: linear-gradient(to right, #3F0071, #6A00B8);
+            /* Deep Purple to Violet */
+        }
+
+        /* Theme specific colors adjusted for the new gradients */
+        .dark .bg-white {
+            background-color: #2d3748;
+        }
+
+        /* Darker background for elements in dark mode */
+        .dark .text-gray-900 {
+            color: #e2e8f0;
+        }
+
+        /* Lighter text for dark mode */
+        .dark .text-gray-700 {
+            color: #a0aec0;
+        }
+
+        /* Lighter gray text for dark mode */
+        .dark .border-gray-200 {
+            border-color: #2d3748;
+        }
+
+        /* Darker borders for dark mode */
+        .dark .bg-gray-100 {
+            background-color: #1a202c;
+        }
+
+        /* Darker light gray for dark mode */
+        .dark .hover\:bg-gray-200:hover {
+            background-color: #2d3748;
+        }
+
+        /* Darker hover for dark mode */
+        .dark .text-gray-400 {
+            color: #718096;
+        }
+
+        /* Adjusted gray text for dark mode */
+        .dark .text-purple-600 {
+            color: #9f7aea;
+        }
+
+        /* Adjusted purple for dark mode */
+        .dark .bg-purple-100 {
+            background-color: rgba(159, 122, 234, 0.2);
+        }
+
+        /* Active link background in dark mode */
+        .dark .bg-gray-50 {
+            background-color: #1a202c;
+        }
+
+        /* Background for cards in dark mode */
+        .dark .bg-gray-900 {
+            background-color: #1a202c;
+        }
+
+        /* Background for cards in dark mode */
+
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Theme toggle button styling from login screen */
+        .theme-toggle-btn {
+            padding: 0.75rem;
+            /* p-3 */
+            border-radius: 9999px;
+            /* rounded-full */
+            background-color: rgba(255, 255, 255, 0.2);
+            /* bg-white/20 */
+            backdrop-filter: blur(8px);
+            /* backdrop-blur-sm */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            /* border border-white/30 */
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            /* shadow-lg */
+            cursor: pointer;
+        }
+
+        .theme-toggle-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            /* hover:bg-white/30 */
+            transform: scale(1.05);
+            /* subtle hover effect */
+        }
+
+        .theme-toggle-btn svg {
+            width: 1.5rem;
+            /* w-6 */
+            height: 1.5rem;
+            /* h-6 */
+        }
+    </style>
+</head>
+
+<body class="light-theme text-gray-900 transition-colors duration-300">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="bg-white dark:bg-gray-800 w-64 p-6 flex flex-col justify-between shadow-xl transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out z-50 fixed md:static">
+            <div>
+                <!-- Sidebar Header: Logo and EduAdvisor text -->
+                <div class="h-16 flex items-center p-4 space-x-2">
+                    <img src="static/images/logo.png" alt="EduAdvisor Logo" class="h-10 w-10 rounded-lg">
+                    <span class="text-2xl font-bold text-gray-900 dark:text-white">EduAdvisor</span>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="space-y-2">
+                    <a href="#"
+                        class="nav-link flex items-center p-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                        data-page="dashboard">
+                        <i class="fas fa-home w-5 mr-3"></i>
+                        Dashboard
+                    </a>
+                    <a href="/academic-profile"
+                        class="nav-link flex items-center p-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200">
+                        <i class="fas fa-user-graduate w-5 mr-3"></i>
+                        Academic Profile
+                    </a>
+
+                    <a href="#"
+                        class="nav-link flex items-center p-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                        data-page="career-exploration">
+                        <i class="fas fa-search-dollar w-5 mr-3"></i>
+                        Career Exploration
+                    </a>
+                    <a href="#"
+                        class="nav-link flex items-center p-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                        data-page="skill-assessment">
+                        <i class="fas fa-tasks w-5 mr-3"></i>
+                        Skill Assessment
+                    </a>
+                    <a href="#"
+                        class="nav-link flex items-center p-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                        data-page="entrance-exams">
+                        <i class="fas fa-pencil-alt w-5 mr-3"></i>
+                        Entrance Exams
+                    </a>
+                    <a href="#"
+                        class="nav-link flex items-center p-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                        data-page="progress-tracking">
+                        <i class="fas fa-chart-line w-5 mr-3"></i>
+                        Progress Tracking
+                    </a>
+                    <a href="#"
+                        class="nav-link flex items-center p-3 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+                        data-page="feedback">
+                        <i class="fas fa-comments w-5 mr-3"></i>
+                        Feedback
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Footer Section of Sidebar -->
+            <div class="mt-auto">
+                <a href="/logout"
+                    class="flex items-center p-3 rounded-xl text-red-500 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200 mt-2">
+                    <i class="fas fa-sign-out-alt w-5 mr-3"></i>
+                    Logout
+                </a>
+                <!-- Theme toggle button at the bottom of the sidebar -->
+                <div class="flex items-center justify-between mt-4">
+                    <span class="text-sm">Theme</span>
+                    <button id="theme-toggle" class="theme-toggle-btn">
+                        <svg id="sun-icon" class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                        <svg id="moon-icon" class="h-5 w-5 text-gray-300 hidden" fill="currentColor"
+                            viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header for Mobile -->
+            <header class="bg-white dark:bg-gray-800 shadow-sm md:hidden p-4 flex items-center justify-between">
+                <button id="menu-button" class="text-gray-800 dark:text-white focus:outline-none">
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </button>
+                <h1 class="text-xl font-bold text-gray-800 dark:text-white">Dashboard</h1>
+                <div class="w-6 h-6"></div>
+            </header>
+
+            <!-- Main container for dynamic content -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto p-8 custom-scrollbar">
+                <div id="main-content-container" class="space-y-8">
+                    <!-- Dashboard Content -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript for dynamic content, theme switching, and profile picture upload -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('sidebar');
+            const menuButton = document.getElementById('menu-button');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mainContentContainer = document.getElementById('main-content-container');
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const htmlTag = document.documentElement;
+            const bodyTag = document.body; // Reference to the body element
+
+            // --- Sidebar Toggle for Mobile ---
+            menuButton.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+
+            // Close sidebar when a nav link is clicked on mobile
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+
+            // --- Theme Switching Logic ---
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+
+            // Set initial theme based on localStorage or default to light
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            if (currentTheme === 'dark') {
+                htmlTag.classList.add('dark');
+                bodyTag.classList.remove('light-theme');
+                bodyTag.classList.add('dark-theme');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                htmlTag.classList.add('light');
+                bodyTag.classList.remove('dark-theme');
+                bodyTag.classList.add('light-theme');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                if (htmlTag.classList.contains('dark')) {
+                    htmlTag.classList.remove('dark');
+                    htmlTag.classList.add('light');
+                    bodyTag.classList.remove('dark-theme');
+                    bodyTag.classList.add('light-theme');
+                    localStorage.setItem('theme', 'light');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                } else {
+                    htmlTag.classList.remove('light');
+                    htmlTag.classList.add('dark');
+                    bodyTag.classList.remove('light-theme');
+                    bodyTag.classList.add('dark-theme');
+                    localStorage.setItem('theme', 'dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                }
+            });
+
+            // --- Profile Picture Logic (remains unchanged) ---
+            const profilePicturePlaceholder = `
+                <div class="h-16 w-16 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-circle text-gray-400 dark:text-gray-500 text-4xl"></i>
+                </div>
+            `;
+
+            // Function to load the profile picture from localStorage
+            function loadProfilePicture() {
+                const savedImage = localStorage.getItem('profilePicture');
+                if (savedImage) {
+                    return `<img src="${savedImage}" alt="User Profile" class="h-16 w-16 rounded-full object-cover border-2 border-purple-500 shadow-md">`;
+                }
+                return profilePicturePlaceholder;
+            }
+
+            // Function to handle image upload
+            function setupImageUpload(container) {
+                const profileImgContainer = container.querySelector('#profile-img-container');
+                const fileInput = container.querySelector('#profile-upload');
+                const profileUploadArea = container.querySelector('.group.relative.cursor-pointer');
+
+                // Load initial image on setup
+                profileImgContainer.innerHTML = loadProfilePicture();
+
+                // Add event listener for the file input change
+                fileInput.addEventListener('change', function (e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        // Display a loading state
+                        profileImgContainer.innerHTML = `<div class="h-16 w-16 rounded-full flex items-center justify-center bg-gray-200 dark:bg-gray-700 text-gray-500">Uploading...</div>`;
+
+                        const reader = new FileReader();
+                        reader.onload = function (event) {
+                            const imageUrl = event.target.result;
+                            // Save the image to local storage
+                            localStorage.setItem('profilePicture', imageUrl);
+                            // Update the image element
+                            profileImgContainer.innerHTML = `<img src="${imageUrl}" alt="User Profile" class="h-16 w-16 rounded-full object-cover border-2 border-purple-500 shadow-md">`;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+
+                // Add a click listener to the profile upload area to trigger the hidden file input
+                if (profileUploadArea && fileInput) {
+                    profileUploadArea.addEventListener('click', () => {
+                        fileInput.click();
+                    });
+                }
+            }
+
+            // --- Content Switching Logic (remains unchanged) ---
+            const content = {
+                'dashboard': `
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <!-- Profile Picture Upload Area -->
+                            <div class="relative group cursor-pointer">
+                                <div id="profile-img-container" class="h-16 w-16">
+                                    <!-- Profile picture will be loaded here by JavaScript -->
+                                </div>
+                                <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <i class="fas fa-camera text-white text-xl"></i>
+                                </div>
+                                <input type="file" id="profile-upload" accept="image/*" class="hidden">
+                            </div>
+                            <div>
+                                <h1 class="text-3xl font-extrabold text-purple-600 dark:text-purple-400">Hello, {{ user_name }}!</h1>
+                                <p class="text-gray-500 dark:text-gray-400">Ready to explore your future?</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Quick Stats -->
+                            <div class="bg-gray-50 dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700 shadow-md">
+                                <h2 class="text-xl font-semibold mb-2 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4a1 1 0 00-1.414-1.414L10 10.586l-1.293-1.293z" /></svg>
+                                    Quick Stats
+                                </h2>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">A snapshot of your progress.</p>
+                                <div class="mt-4 space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium">Profile Completion</span>
+                                        <span class="text-sm font-semibold text-green-500">85%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Upcoming Deadlines -->
+                            <div class="bg-gray-50 dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700 shadow-md">
+                                <h2 class="text-xl font-semibold mb-2 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" /></svg>
+                                    Upcoming Deadlines
+                                </h2>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Don't miss these important dates.</p>
+                                <ul class="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                                    <li class="flex items-center">
+                                        <i class="fas fa-calendar-alt text-red-400 mr-2"></i>
+                                        <span class="font-semibold">JEE Main 2025:</span> Application closes on Aug 30, 2024.
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-calendar-alt text-red-400 mr-2"></i>
+                                        <span class="font-semibold">NEET 2025:</span> Application closes on Sep 15, 2024.
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Recommendations -->
+                            <div class="bg-gray-50 dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700 shadow-md">
+                                <h2 class="text-xl font-semibold mb-2 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 00-1 1v2H5a1 1 0 00-1 1v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 00-1-1h-3V3a1 1 0 00-1-1zM9 4V3h4v1H9z" /></svg>
+                                    Recommendations
+                                </h2>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Personalized advice for your journey.</p>
+                                <div class="mt-4">
+                                    <p class="text-sm">Based on your academic performance and interests, we recommend exploring careers in <span class="text-purple-600 dark:text-purple-400 font-semibold">Computer Science, Data Science, and Robotics.</span></p>
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity -->
+                            <div class="bg-gray-50 dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700 shadow-md col-span-1 md:col-span-2 lg:col-span-1">
+                                <h2 class="text-xl font-semibold mb-2 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9 12a1 1 0 100-2 1 1 0 000 2z" /><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v5a1 1 0 00.293.707l2.293 2.293a1 1 0 001.414-1.414L11 11.586V5z" clip-rule="evenodd" /></svg>
+                                    Recent Activity
+                                </h2>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Your latest actions in the app.</p>
+                                <ul class="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                                    <li class="flex items-center">
+                                        <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                        Completed 'Analytical Skills Test' with a score of 85%.
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-upload text-blue-500 mr-2"></i>
+                                        Uploaded your 10th Grade Marksheet.
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-star text-yellow-500 mr-2"></i>
+                                        Explored the 'Software Engineer' career path.
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Personalized Insights -->
+                            <div class="bg-gray-50 dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700 shadow-md col-span-1 md:col-span-2">
+                                <h2 class="text-xl font-semibold mb-2 flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
+                                    Personalized Insights
+                                </h2>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Tips and actions tailored for you.</p>
+                                <div class="mt-4 text-sm text-gray-700 dark:text-gray-300">
+                                    <p class="font-medium">💡 Your Math scores are strong! Consider taking the "Advanced Mathematics" skill assessment to challenge yourself and unlock new career opportunities.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                'academic-profile': `
+                    <div class="card">
+                        <a href="{{ url_for('academic_profile') }}">📑 Academic Profile</a>
+                    </div>
+                `,
+                'career-exploration': `
+                    <div class="card">
+                        <a href="{{ url_for('career_exploration') }}">🌐 Career Exploration</a>
+                    </div>
+                `,
+
+                'skill-assessment': `
+                    <div class="card">
+                        <a href="{{ url_for('skill_assessment') }}">🛠 Skill Assessment</a>
+                    </div>
+                `,
+
+                'entrance-exams': `
+                    <div class="card">
+                         <a href="{{ url_for('exams') }}">📝 Exams</a>
+                    </div>
+                `,
+                'progress-tracking': `
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <h1 class="text-3xl font-extrabold text-purple-600 dark:text-purple-400 mb-6">Progress Tracking</h1>
+                        <p class="mb-8 text-gray-500 dark:text-gray-400">Monitor your learning journey and set goals.</p>
+                        <div class="space-y-6">
+                            <div class="bg-gray-50 dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700 shadow-md">
+                                <h2 class="text-xl font-semibold mb-2">Subject-wise Performance</h2>
+                                <ul class="list-disc list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>Math: <span class="font-semibold text-green-500">Good</span> (Score: 85%)</li>
+                                    <li>Science: <span class="font-semibold text-yellow-500">Average</span> (Score: 65%)</li>
+                                    <li>English: <span class="font-semibold text-green-500">Excellent</span> (Score: 92%)</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-700 shadow-md">
+                                <h2 class="text-xl font-semibold mb-2">Upcoming Milestones</h2>
+                                <ul class="list-disc list-inside space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>Complete "Introduction to Python" course.</li>
+                                    <li>Prepare for the upcoming science test.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                'feedback': `
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <h1 class="text-3xl font-extrabold text-purple-600 dark:text-purple-400 mb-6">Feedback & Support</h1>
+                        <p class="mb-8 text-gray-500 dark:text-gray-400">Share your thoughts or get help from our support team.</p>
+                        <form class="space-y-4">
+                            <div>
+                                <label for="feedback-message" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Your Feedback</label>
+                                <textarea id="feedback-message" rows="5" class="mt-1 block w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white transition-colors duration-200"></textarea>
+                            </div>
+                            <button type="submit" class="px-6 py-2 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition-colors">Submit Feedback</button>
+                        </form>
+                    </div>
+                `
+            };
+
+            // Function to render content
+            function showContent(pageId) {
+                mainContentContainer.innerHTML = content[pageId] || content['dashboard'];
+
+                // If it's the dashboard, set up the profile picture functionality
+                if (pageId === 'dashboard') {
+                    const dashboardContent = mainContentContainer.querySelector('.bg-white');
+                    if (dashboardContent) {
+                        setupImageUpload(dashboardContent);
+                    }
+                }
+
+                // Update active link styling
+                navLinks.forEach(link => {
+                    if (link.dataset.page === pageId) {
+                        link.classList.add('bg-purple-100', 'dark:bg-purple-600/50', 'text-purple-600', 'dark:text-white', 'font-semibold');
+                    } else {
+                        link.classList.remove('bg-purple-100', 'dark:bg-purple-600/50', 'text-purple-600', 'dark:text-white', 'font-semibold');
+                    }
+                });
+            }
+
+            // Initial content load
+            showContent('dashboard');
+
+            // Add event listeners to navigation links
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showContent(link.dataset.page);
+                });
+            });
+
+            // Handle click on the profile picture area to trigger file input
+            mainContentContainer.addEventListener('click', (e) => {
+                const profileUploadArea = e.target.closest('.group.relative.cursor-pointer');
+                if (profileUploadArea) {
+                    const fileInput = profileUploadArea.querySelector('#profile-upload');
+                    if (fileInput) {
+                        fileInput.click();
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

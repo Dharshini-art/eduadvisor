@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAdvisor | Exams Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-custom-gradient {
+            background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        /* .tab-btn styles are handled by Tailwind classes in HTML */
+        .dark .card {
+            box-shadow: 0 10px 15px -3px rgba(255,255,255,0.1), 0 4px 6px -2px rgba(255,255,255,0.05);
+        }
+        .dark .text-gray-800 {
+            color: #e2e8f0;
+        }
+        .dark .text-gray-600 {
+            color: #94a3b8;
+        }
+        .dark .text-gray-500 {
+            color: #64748b;
+        }
+        .dark .bg-gray-100 {
+            background-color: #1a202c;
+        }
+        .toggle-container {
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            background-color: #ccc;
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .toggle-container.active {
+            background-color: #4338ca;
+        }
+        .toggle-ball {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .toggle-container.active .toggle-ball {
+            transform: translateX(22px);
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4338ca;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-200 min-h-screen p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-800 dark:text-white">Entrance Exams Hub</h1>
+            <div class="flex items-center space-x-4">
+                <div id="theme-toggle" class="toggle-container">
+                    <div class="toggle-ball"></div>
+                </div>
+                <i id="theme-icon" class="fas fa-sun text-xl text-yellow-500 dark:text-gray-400"></i>
+            </div>
+        </header>
+
+        <!-- Career Field Tabs -->
+        <div class="flex flex-wrap border-b border-gray-200 dark:border-gray-700 mb-6">
+            <button class="tab-btn active px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out text-white bg-custom-gradient" data-career="engineering">Engineering</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="medical">Medical</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="law">Law</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="business">Business</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="arts">Arts</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="pure_science">Pure Science</button>
+        </div>
+
+        <!-- Main Content Container -->
+        <div id="content-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Exams and Calendar Section -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Exams List Card -->
+                <div class="card bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg transition-colors duration-200">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-list-ol text-xl text-purple-600 mr-3"></i>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Major Entrance Exams</h2>
+                    </div>
+                    <ul id="exams-list" class="list-none space-y-3">
+                        <!-- Exams will be dynamically inserted here -->
+                    </ul>
+                </div>
+
+                <!-- Preparation Ideas Card -->
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-lightbulb text-xl text-yellow-600 mr-3"></i>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Preparation Ideas</h2>
+                    </div>
+                    <ul id="prep-ideas-list" class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400">
+                        <!-- Ideas will be dynamically inserted here -->
+                    </ul>
+                    <div class="mt-4 text-center">
+                        <button id="generate-ideas-btn" class="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline">
+                            Generate more ideas with AI
+                        </button>
+                        <div id="ideas-loader" class="loader mx-auto mt-2 hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar and Study Tools Section -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Exam Calendar Card -->
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-calendar-alt text-xl text-green-600 mr-3"></i>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Exam Calendar</h2>
+                    </div>
+                    <div id="calendar-view" class="grid grid-cols-7 gap-1 text-center text-sm text-gray-600 dark:text-gray-400">
+                        <!-- Calendar will be dynamically inserted here -->
+                    </div>
+                    <div id="exam-dates-list" class="mt-4 text-sm text-gray-800 dark:text-white">
+                        <!-- Upcoming exam dates will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Study Tools Card -->
+                <div class="card">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-clock text-xl text-red-600 mr-3"></i>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Pomodoro Timer</h2>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div id="timer-display" class="text-5xl font-bold text-gray-800 dark:text-white my-4">25:00</div>
+                        <div class="flex space-x-4">
+                            <button id="start-timer-btn" class="bg-green-500 text-white px-6 py-2 rounded-full font-bold">Start</button>
+                            <button id="pause-timer-btn" class="bg-yellow-500 text-white px-6 py-2 rounded-full font-bold">Pause</button>
+                            <button id="reset-timer-btn" class="bg-red-500 text-white px-6 py-2 rounded-full font-bold">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Data for each career field
+        const examsData = {
+            engineering: {
+                exams: [
+                    { name: "JEE Main", link: "https://jeemain.nta.nic.in/" },
+                    { name: "JEE Advanced", link: "https://jeeadv.ac.in/" },
+                    { name: "BITSAT", link: "https://www.bitsadmission.com/" },
+                    { name: "VITEEE", link: "https://viteee.vit.ac.in/" },
+                    { name: "MHT CET", link: "https://cetcell.mahacet.org/" },
+                ],
+                dates: [
+                    { month: 8, day: 15, event: "JEE Advanced Results" },
+                    { month: 9, day: 10, event: "BITSAT Application Deadline" },
+                ],
+                prepIdeas: [
+                    "Master the core concepts of Physics, Chemistry, and Mathematics.",
+                    "Solve previous year's question papers to understand the exam pattern.",
+                    "Take mock tests regularly to improve time management and accuracy.",
+                ]
+            },
+            medical: {
+                exams: [
+                    { name: "NEET UG", link: "https://neet.nta.nic.in/" },
+                    { name: "AIIMS MBBS", link: "https://www.aiimsexams.ac.in/" },
+                    { name: "JIPMER", link: "https://www.jipmer.edu.in/" },
+                ],
+                dates: [
+                    { month: 8, day: 20, event: "NEET UG Counselling begins" },
+                    { month: 9, day: 5, event: "JIPMER Exam Date" },
+                ],
+                prepIdeas: [
+                    "Focus on Biology (Botany and Zoology) as it has a high weightage.",
+                    "Practice diagrams and understand the functions of various biological systems.",
+                    "Solve NCERT-based questions thoroughly.",
+                ]
+            },
+            law: {
+                exams: [
+                    { name: "CLAT", link: "https://consortiumofnlus.ac.in/" },
+                    { name: "LSAT India", link: "https://www.lsatindia.in/" },
+                    { name: "AILET", link: "https://nludelhi.ac.in/ailet.aspx" },
+                ],
+                dates: [
+                    { month: 8, day: 25, event: "CLAT Application starts" },
+                    { month: 10, day: 12, event: "LSAT India Exam" },
+                ],
+                prepIdeas: [
+                    "Improve your reading comprehension and vocabulary.",
+                    "Stay updated on current affairs and legal developments.",
+                    "Practice logical reasoning and critical thinking questions.",
+                ]
+            },
+            business: {
+                exams: [
+                    { name: "CAT", link: "https://iimcat.ac.in/" },
+                    { name: "GMAT", link: "https://www.mba.com/exams/gmat" },
+                    { name: "XAT", link: "https://xatonline.in/" },
+                ],
+                dates: [
+                    { month: 9, day: 1, event: "CAT Registration opens" },
+                    { month: 11, day: 24, event: "GMAT Exam Date" },
+                ],
+                prepIdeas: [
+                    "Strengthen your quantitative aptitude and data interpretation skills.",
+                    "Read business journals and newspapers to enhance your general knowledge.",
+                    "Improve your communication and essay writing skills for the interview stage.",
+                ]
+            },
+            arts: {
+                exams: [
+                    { name: "NCHM JEE", link: "https://nchmjee.nta.nic.in/" },
+                    { name: "UCEED", link: "https://uceed.iitb.ac.in/" },
+                    { name: "NID DAT", link: "https://admissions.nid.edu/" },
+                ],
+                dates: [
+                    { month: 8, day: 18, event: "UCEED Application closes" },
+                    { month: 10, day: 20, event: "NID DAT Exam" },
+                ],
+                prepIdeas: [
+                    "Build a strong portfolio of your creative work.",
+                    "Practice sketching and drawing skills regularly.",
+                    "Develop your critical and analytical perspective on art and design.",
+                ]
+            },
+            pure_science: {
+                exams: [
+                    { name: "NEST", link: "https://www.nestexam.in/" },
+                    { name: "IISER Aptitude Test", link: "https://www.iiseradmission.in/" },
+                    { name: "SCUET", link: "https://cuet.samarth.ac.in/" },
+                ],
+                dates: [
+                    { month: 9, day: 8, event: "NEST Exam Date" },
+                    { month: 10, day: 5, event: "IISER Aptitude Test Results" },
+                ],
+                prepIdeas: [
+                    "Deepen your understanding of core scientific principles.",
+                    "Engage in hands-on experiments and projects.",
+                    "Follow recent advancements in scientific research.",
+                ]
+            }
+        };
+
+        const contentContainer = document.getElementById('content-container');
+        const tabContainer = document.querySelector('.flex.flex-wrap');
+        const examsListUl = document.getElementById('exams-list');
+        const prepIdeasListUl = document.getElementById('prep-ideas-list');
+        const calendarViewDiv = document.getElementById('calendar-view');
+        const examDatesListDiv = document.getElementById('exam-dates-list');
+        const generateIdeasBtn = document.getElementById('generate-ideas-btn');
+        const ideasLoader = document.getElementById('ideas-loader');
+        
+        let currentCareer = 'engineering';
+        let timer;
+        let isTimerRunning = false;
+        let totalSeconds = 25 * 60;
+        const pomodoroDuration = 25 * 60; // 25 minutes in seconds
+
+        // Function to render content for a selected career field
+        function renderContent(career) {
+            const data = examsData[career];
+            if (!data) return;
+
+            // Update Exams List
+            examsListUl.innerHTML = data.exams.map(exam => `
+                <li class="flex items-center text-gray-800 dark:text-gray-200">
+                    <i class="fas fa-check-circle text-purple-500 mr-2"></i>
+                    <a href="${exam.link}" target="_blank" class="hover:underline">${exam.name}</a>
+                </li>
+            `).join('');
+
+            // Update Preparation Ideas
+            prepIdeasListUl.innerHTML = data.prepIdeas.map(idea => `
+                <li>${idea}</li>
+            `).join('');
+
+            // Update Calendar and Upcoming Dates
+            renderCalendar(data.dates);
+        }
+
+        // Function to render the calendar
+        function renderCalendar(dates) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const today = now.getDate();
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 for Sunday, 1 for Monday
+
+            calendarViewDiv.innerHTML = `
+                <div class="col-span-7 bg-gray-200 dark:bg-gray-700 py-2 rounded-t-lg font-bold text-gray-800 dark:text-white text-center mb-2">
+                    ${now.toLocaleString('default', { month: 'long' })} ${year}
+                </div>
+                ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `<div class="font-bold text-gray-700 dark:text-gray-300">${day}</div>`).join('')}
+            `;
+
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                calendarViewDiv.innerHTML += '<div></div>';
+            }
+
+            dates.sort((a, b) => a.day - b.day);
+            examDatesListDiv.innerHTML = `
+                <h3 class="font-semibold text-lg mb-2">Upcoming Exam Dates</h3>
+                <ul class="space-y-1">
+                    ${dates.map(date => {
+                        const eventDate = new Date(year, date.month - 1, date.day);
+                        return `<li class="text-sm">
+                            <span class="font-bold">${eventDate.toLocaleDateString()}</span>: ${date.event}
+                        </li>`;
+                    }).join('')}
+                </ul>
+            `;
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isExamDay = dates.some(date => date.day === day && date.month === month + 1);
+                const isToday = day === today;
+                const dayClass = isExamDay ? 'bg-purple-500 text-white rounded-full' : (isToday ? 'bg-blue-200 dark:bg-blue-700 rounded-full' : '');
+                calendarViewDiv.innerHTML += `<div class="p-2 aspect-square flex items-center justify-center ${dayClass}">${day}</div>`;
+            }
+        }
+
+        // Pomodoro Timer Functions
+        function updateTimerDisplay() {
+            const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+            const seconds = String(totalSeconds % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${minutes}:${seconds}`;
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            timer = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timer);
+                    isTimerRunning = false;
+                    alert('Time to take a break!');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isTimerRunning) return;
+            clearInterval(timer);
+            isTimerRunning = false;
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isTimerRunning = false;
+            totalSeconds = pomodoroDuration;
+            updateTimerDisplay();
+        }
+
+        // Theme toggle function
+        function toggleTheme() {
+            const html = document.documentElement;
+            const toggle = document.getElementById('theme-toggle');
+            const icon = document.getElementById('theme-icon');
+
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                toggle.classList.remove('active');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                toggle.classList.add('active');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Function to generate new prep ideas with AI
+        async function getAiSuggestions(careerField) {
+            ideasLoader.classList.remove('hidden');
+            generateIdeasBtn.disabled = true;
+
+            const prompt = `Generate 5 detailed and specific preparation tips for a student preparing for entrance exams in the ${careerField} field. The tips should be actionable and focused on study strategies. Respond with a JSON array of strings.`;
+            const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+            
+            const payload = {
+                contents: chatHistory,
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "STRING"
+                        }
+                    }
+                }
+            };
+            
+            const apiKey = ""; // Canvas will provide this
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            let retries = 0;
+            const maxRetries = 5;
+            let delay = 1000; // 1 second
+
+            while (retries < maxRetries) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        const jsonString = result.candidates[0].content.parts[0].text;
+                        const newIdeas = JSON.parse(jsonString);
+                        
+                        prepIdeasListUl.innerHTML = newIdeas.map(idea => `
+                            <li>${idea}</li>
+                        `).join('');
+
+                        ideasLoader.classList.add('hidden');
+                        generateIdeasBtn.disabled = false;
+                        return;
+                    } else if (response.status === 429) {
+                        // Handle rate limiting with exponential backoff
+                        retries++;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                        continue;
+                    } else {
+                        throw new Error(`API error: ${response.statusText}`);
+                    }
+
+                } catch (error) {
+                    console.error('Error fetching AI suggestions:', error);
+                    prepIdeasListUl.innerHTML = `<li class="text-red-500">Failed to load new ideas. Please try again later.</li>`;
+                    ideasLoader.classList.add('hidden');
+                    generateIdeasBtn.disabled = false;
+                    return;
+                }
+            }
+        }
+
+
+        // Event Listeners
+        tabContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('.tab-btn');
+            if (btn) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCareer = btn.dataset.career;
+                renderContent(currentCareer);
+            }
+        });
+
+        document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+        generateIdeasBtn.addEventListener('click', () => getAiSuggestions(currentCareer));
+        document.getElementById('start-timer-btn').addEventListener('click', startTimer);
+        document.getElementById('pause-timer-btn').addEventListener('click', pauseTimer);
+        document.getElementById('reset-timer-btn').addEventListener('click', resetTimer);
+
+        // Initial setup on page load
+        window.onload = function() {
+            // Apply saved theme preference
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-toggle').classList.add('active');
+                document.getElementById('theme-icon').classList.remove('fa-sun');
+                document.getElementById('theme-icon').classList.add('fa-moon');
+            }
+            renderContent(currentCareer);
+            updateTimerDisplay();
+        };
+    </script>
+</body>
+</html>
