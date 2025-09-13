@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme Test - EduAdvisor</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        purple: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            400: '#a78bfa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen">
+    <!-- Include Global Sidebar -->
+    {% include 'components/global_sidebar.html' %}
+    
+    <!-- Main Content -->
+    <div class="ml-64 p-8">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Theme Test Page</h1>
+                <p class="text-gray-600 dark:text-gray-300">This page demonstrates global theme functionality across all screens.</p>
+            </div>
+            
+            <!-- Theme Controls -->
+            <div class="card p-6 mb-8">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-white">Theme Controls</h2>
+                <div class="flex space-x-4">
+                    <button id="themeToggle" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg transition-colors">
+                        <i class="fas fa-sun mr-2"></i>Toggle Theme
+                    </button>
+                    <button onclick="setLightTheme()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+                        <i class="fas fa-sun mr-2"></i>Light Theme
+                    </button>
+                    <button onclick="setDarkTheme()" class="bg-gray-800 hover:bg-gray-900 text-white px-6 py-3 rounded-lg transition-colors">
+                        <i class="fas fa-moon mr-2"></i>Dark Theme
+                    </button>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                        Current Theme: <span id="currentTheme" class="font-semibold">Loading...</span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Sample Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">Academic Profile</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4">Manage your educational background and achievements.</p>
+                    <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        View Profile
+                    </button>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">Career Exploration</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4">Discover career paths that match your interests.</p>
+                    <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        Explore Careers
+                    </button>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">Skill Assessment</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4">Evaluate your strengths and areas for improvement.</p>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        Take Assessment
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Form Example -->
+            <div class="card p-6 mb-8">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-white">Form Example</h2>
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Name</label>
+                        <input type="text" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter your name">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                        <input type="email" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter your email">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
+                        <textarea class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" rows="4" placeholder="Enter your message"></textarea>
+                    </div>
+                    <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg transition-colors">
+                        Submit
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Theme Status -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-white">Theme Status</h2>
+                <div class="space-y-2">
+                    <p class="text-gray-600 dark:text-gray-300">
+                        <strong>Current Theme:</strong> <span id="themeStatus">Loading...</span>
+                    </p>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        <strong>Theme Persistence:</strong> <span id="themePersistence">Loading...</span>
+                    </p>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        <strong>Global Sync:</strong> <span id="globalSync">Loading...</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Global Theme Manager -->
+    <script src="{{ url_for('static', filename='js/global-theme-manager.js') }}"></script>
+    
+    <script>
+        // Theme control functions
+        function setLightTheme() {
+            if (window.globalThemeManager) {
+                window.globalThemeManager.setTheme('light');
+            }
+        }
+        
+        function setDarkTheme() {
+            if (window.globalThemeManager) {
+                window.globalThemeManager.setTheme('dark');
+            }
+        }
+        
+        // Update theme status
+        function updateThemeStatus() {
+            const currentTheme = window.globalThemeManager ? window.globalThemeManager.getCurrentTheme() : 'unknown';
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const isGlobalSync = window.globalThemeManager ? 'Active' : 'Inactive';
+            
+            document.getElementById('currentTheme').textContent = currentTheme;
+            document.getElementById('themeStatus').textContent = currentTheme;
+            document.getElementById('themePersistence').textContent = savedTheme;
+            document.getElementById('globalSync').textContent = isGlobalSync;
+        }
+        
+        // Listen for theme changes
+        window.addEventListener('themeChanged', function(e) {
+            updateThemeStatus();
+        });
+        
+        // Initialize theme status
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(updateThemeStatus, 100);
+        });
+    </script>
+</body>
+</html>

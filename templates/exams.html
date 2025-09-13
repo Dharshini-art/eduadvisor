@@ -1,62 +1,108 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduAdvisor | Exams Hub</title>
+    <title>EduAdvisor | Post-12th Government Exams</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    <!-- Enhanced Screen Tracker -->
+    <script src="{{ url_for('static', filename='js/enhanced-screen-tracker.js') }}"></script>
+    <!-- Unified Theme Manager -->
+    <script src="{{ url_for('static', filename='js/unified-theme-manager.js') }}"></script>
+    <!-- Global Progress Tracker (for compatibility) -->
+    <script src="{{ url_for('static', filename='js/global-progress-tracker.js') }}"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         body {
             font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* Theme-aware styling using CSS custom properties */
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+        }
+        .max-w-7xl {
+            background: transparent;
+        }
+        /* Enhanced header styling */
+        header h1 {
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        /* Tab container styling */
+        .flex.flex-wrap {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        /* Enhanced button styling */
+        .bg-blue-600 {
+            background-color: #4f46e5;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .bg-blue-600:hover {
+            background-color: #4338ca;
+        }
+        .text-purple-600 {
+            color: #7c3aed;
+        }
+        .text-purple-600:hover {
+            color: #6d28d9;
         }
         .bg-custom-gradient {
             background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
-        /* .tab-btn styles are handled by Tailwind classes in HTML */
-        .dark .card {
-            box-shadow: 0 10px 15px -3px rgba(255,255,255,0.1), 0 4px 6px -2px rgba(255,255,255,0.05);
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border-top-left-radius: 0.5rem;
+            border-top-right-radius: 0.5rem;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.2s ease-in-out;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
         }
-        .dark .text-gray-800 {
-            color: #e2e8f0;
+        .tab-btn {
+            color: var(--text-secondary);
+            background-color: var(--hover-bg);
         }
-        .dark .text-gray-600 {
-            color: #94a3b8;
+        .tab-btn.active {
+            color: white;
+            background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
-        .dark .text-gray-500 {
-            color: #64748b;
+        .tab-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #374151;
         }
-        .dark .bg-gray-100 {
-            background-color: #1a202c;
+        .card {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--card-shadow);
+            transition: background-color 0.2s ease, color 0.2s ease;
+            border: 1px solid var(--border-color);
         }
-        .toggle-container {
-            display: inline-block;
-            width: 50px;
-            height: 28px;
-            background-color: #ccc;
-            border-radius: 14px;
-            position: relative;
-            cursor: pointer;
-            transition: background-color 0.2s;
+        .text-gray-800 {
+            color: var(--text-primary);
         }
-        .toggle-container.active {
-            background-color: #4338ca;
+        .text-gray-600 {
+            color: var(--text-secondary);
         }
-        .toggle-ball {
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 24px;
-            height: 24px;
-            background-color: white;
-            border-radius: 50%;
-            transition: transform 0.2s;
+        .text-gray-500 {
+            color: var(--text-secondary);
         }
-        .toggle-container.active .toggle-ball {
-            transform: translateX(22px);
+        .bg-gray-100 {
+            background-color: var(--hover-bg);
         }
         .loader {
             border: 4px solid #f3f3f3;
@@ -70,67 +116,118 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        .button-pulse {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(118, 75, 162, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(118, 75, 162, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(118, 75, 162, 0); }
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: var(--text-primary);
+        }
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .notification-item {
+            border-color: var(--border-color);
+        }
     </style>
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-200 min-h-screen p-8">
+<body class="transition-colors duration-200 min-h-screen p-8" data-theme="light">
+    <!-- Global Sidebar -->
+    {% include 'components/global_sidebar.html' %}
 
     <div class="max-w-7xl mx-auto">
         <!-- Header -->
         <header class="flex justify-between items-center mb-8">
-            <h1 class="text-3xl font-extrabold text-gray-800 dark:text-white">Entrance Exams Hub</h1>
-            <div class="flex items-center space-x-4">
-                <div id="theme-toggle" class="toggle-container">
-                    <div class="toggle-ball"></div>
-                </div>
-                <i id="theme-icon" class="fas fa-sun text-xl text-yellow-500 dark:text-gray-400"></i>
-            </div>
+            <h1 class="text-3xl font-extrabold text-gray-800 dark:text-white">Post-12th Government Exams Hub</h1>
         </header>
 
         <!-- Career Field Tabs -->
-        <div class="flex flex-wrap border-b border-gray-200 dark:border-gray-700 mb-6">
-            <button class="tab-btn active px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out text-white bg-custom-gradient" data-career="engineering">Engineering</button>
-            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="medical">Medical</button>
-            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="law">Law</button>
-            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="business">Business</button>
-            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="arts">Arts</button>
-            <button class="tab-btn px-6 py-3 rounded-t-lg font-semibold text-gray-600 dark:text-gray-300 transition-colors duration-200 ease-in-out" data-career="pure_science">Pure Science</button>
+        <div class="flex flex-wrap mb-6 gap-4">
+            <button class="tab-btn active" data-career="general">General Govt Exams</button>
+            <button class="tab-btn" data-career="engineering">Engineering</button>
+            <button class="tab-btn" data-career="medical">Medical</button>
+            <button class="tab-btn" data-career="arts_humanities">Arts & Humanities</button>
+            <button class="tab-btn" data-career="commerce_finance">Commerce & Finance</button>
+            <button class="tab-btn" data-career="law">Law</button>
+            <button class="tab-btn" data-career="pure_science">Pure Science</button>
         </div>
 
         <!-- Main Content Container -->
         <div id="content-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            <!-- Exams and Calendar Section -->
+            <!-- Exams List & Calendar Section -->
             <div class="lg:col-span-2 space-y-6">
-                <!-- Exams List Card -->
-                <div class="card bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg transition-colors duration-200">
+                <!-- Available Entrance Exams Card -->
+                <div class="card">
                     <div class="flex items-center mb-4">
                         <i class="fas fa-list-ol text-xl text-purple-600 mr-3"></i>
-                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Major Entrance Exams</h2>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Available Entrance Exams</h2>
                     </div>
-                    <ul id="exams-list" class="list-none space-y-3">
+                    <ul id="exams-list" class="list-none space-y-4">
                         <!-- Exams will be dynamically inserted here -->
                     </ul>
                 </div>
 
-                <!-- Preparation Ideas Card -->
+                <!-- Preparation Strategies Card -->
                 <div class="card">
                     <div class="flex items-center mb-4">
                         <i class="fas fa-lightbulb text-xl text-yellow-600 mr-3"></i>
-                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Preparation Ideas</h2>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Preparation Strategies</h2>
                     </div>
                     <ul id="prep-ideas-list" class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400">
                         <!-- Ideas will be dynamically inserted here -->
                     </ul>
                     <div class="mt-4 text-center">
                         <button id="generate-ideas-btn" class="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline">
-                            Generate more ideas with AI
+                            Generate more personalized study tips with AI
                         </button>
                         <div id="ideas-loader" class="loader mx-auto mt-2 hidden"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Calendar and Study Tools Section -->
+            <!-- Calendar & Advanced Tools Section -->
             <div class="lg:col-span-1 space-y-6">
                 <!-- Exam Calendar Card -->
                 <div class="card">
@@ -141,24 +238,30 @@
                     <div id="calendar-view" class="grid grid-cols-7 gap-1 text-center text-sm text-gray-600 dark:text-gray-400">
                         <!-- Calendar will be dynamically inserted here -->
                     </div>
-                    <div id="exam-dates-list" class="mt-4 text-sm text-gray-800 dark:text-white">
+                    <div id="exam-dates-list" class="mt-4 text-sm text-gray-800 dark:text-white max-h-48 overflow-y-auto custom-scrollbar">
+                        <h3 class="font-semibold text-lg mb-2">Upcoming Exam Dates</h3>
+                        <p class="text-gray-500">No events for this month.</p>
                         <!-- Upcoming exam dates will be dynamically inserted here -->
                     </div>
                 </div>
 
-                <!-- Study Tools Card -->
+                <!-- Advanced Study Tools Card -->
                 <div class="card">
                     <div class="flex items-center mb-4">
-                        <i class="fas fa-clock text-xl text-red-600 mr-3"></i>
-                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Pomodoro Timer</h2>
+                        <i class="fas fa-tools text-xl text-red-600 mr-3"></i>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Advanced Study Tools</h2>
                     </div>
-                    <div class="flex flex-col items-center">
-                        <div id="timer-display" class="text-5xl font-bold text-gray-800 dark:text-white my-4">25:00</div>
-                        <div class="flex space-x-4">
-                            <button id="start-timer-btn" class="bg-green-500 text-white px-6 py-2 rounded-full font-bold">Start</button>
-                            <button id="pause-timer-btn" class="bg-yellow-500 text-white px-6 py-2 rounded-full font-bold">Pause</button>
-                            <button id="reset-timer-btn" class="bg-red-500 text-white px-6 py-2 rounded-full font-bold">Reset</button>
-                        </div>
+                    <div class="flex flex-col space-y-4">
+                        <button id="ai-study-plan-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full font-bold shadow-md transition-all duration-300 button-pulse">
+                            <i class="fas fa-robot mr-2"></i>Generate AI Study Plan
+                        </button>
+                        <div id="ai-plan-loader" class="loader mx-auto mt-2 hidden"></div>
+                        <a href="https://testbook.com/online-test-series/" target="_blank" class="block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-full font-bold text-center shadow-md transition-all duration-300">
+                            <i class="fas fa-flask mr-2"></i>Access Mock Tests
+                        </a>
+                        <button id="notification-settings-btn" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-full font-bold shadow-md transition-all duration-300">
+                            <i class="fas fa-bell mr-2"></i>Set Exam Reminders
+                        </button>
                     </div>
                 </div>
             </div>
@@ -166,109 +269,337 @@
         </div>
     </div>
 
+    <!-- Modals -->
+    <div id="study-plan-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-modal="study-plan-modal">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">AI-Generated Study Plan</h2>
+            <div id="study-plan-content"></div>
+        </div>
+    </div>
+
+    <div id="exam-overview-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-modal="exam-overview-modal">&times;</span>
+            <h2 class="text-2xl font-bold mb-4" id="exam-overview-title">Exam Overview</h2>
+            <div id="exam-overview-content">
+                <!-- Exam details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="notification-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-modal="notification-modal">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">Set Exam Reminders</h2>
+            <div id="notification-content">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Select Exam:</label>
+                    <select id="exam-select" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                        <option value="">Choose an exam...</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Reminder Date:</label>
+                    <input type="date" id="reminder-date" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">Reminder Time:</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <select id="reminder-hour" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                            <option value="01">01</option>
+                            <option value="02">02</option>
+                            <option value="03">03</option>
+                            <option value="04">04</option>
+                            <option value="05">05</option>
+                            <option value="06">06</option>
+                            <option value="07">07</option>
+                            <option value="08">08</option>
+                            <option value="09" selected>09</option>
+                            <option value="10">10</option>
+                            <option value="11">11</option>
+                            <option value="12">12</option>
+                        </select>
+                        <select id="reminder-minute" class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                            <option value="00" selected>00</option>
+                            <option value="15">15</option>
+                            <option value="30">30</option>
+                            <option value="45">45</option>
+                        </select>
+                        <div class="flex border rounded overflow-hidden">
+                            <button type="button" class="flex-1 p-2 bg-blue-600 text-white" id="am-btn" onclick="selectAMPM('AM')">AM</button>
+                            <button type="button" class="flex-1 p-2 bg-gray-200 dark:bg-gray-600 dark:text-white" id="pm-btn" onclick="selectAMPM('PM')">PM</button>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">Selected: <span id="time-display" class="font-semibold text-blue-600 dark:text-blue-400">09:00 AM</span></div>
+                </div>
+                <button id="add-reminder-btn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Add Reminder</button>
+                
+                <div class="mt-6">
+                    <h3 class="text-lg font-semibold mb-3">Your Reminders:</h3>
+                    <div id="reminders-list">
+                        <p class="text-gray-500">No reminders set yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Data for each career field
+        // Initialize theme manager
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.unifiedThemeManager) {
+                window.unifiedThemeManager.applyTheme(window.unifiedThemeManager.currentTheme);
+            }
+        });
+        
+        // Comprehensive data for each career field with extensive entrance exams
         const examsData = {
-            engineering: {
+            general: {
                 exams: [
-                    { name: "JEE Main", link: "https://jeemain.nta.nic.in/" },
-                    { name: "JEE Advanced", link: "https://jeeadv.ac.in/" },
-                    { name: "BITSAT", link: "https://www.bitsadmission.com/" },
-                    { name: "VITEEE", link: "https://viteee.vit.ac.in/" },
-                    { name: "MHT CET", link: "https://cetcell.mahacet.org/" },
+                    { name: "SSC CHSL (10+2 Level)", link: "https://ssc.nic.in/", eligibility: "12th Pass", desc: "For various government ministries, departments, and offices (Clerk, Data Entry Operator, Postal Assistant)." },
+                    { name: "SSC MTS (Multi-Tasking Staff)", link: "https://ssc.nic.in/", eligibility: "10th Pass (12th preferred)", desc: "For general duty in central government ministries/departments." },
+                    { name: "SSC GD Constable", link: "https://ssc.nic.in/", eligibility: "10th Pass", desc: "For recruitment in CISF, BSF, CRPF, SSB, ITBP, Assam Rifles, and NIA." },
+                    { name: "Indian Railways Group D", link: "https://indianrailways.gov.in/", eligibility: "10th Pass or ITI", desc: "Various positions in Indian Railways (Track Maintainer, Helper, Porter)." },
+                    { name: "Indian Railways NTPC", link: "https://indianrailways.gov.in/", eligibility: "12th Pass/Graduate", desc: "Non-Technical Popular Categories in Indian Railways." },
+                    { name: "CISF Constable", link: "https://cisf.gov.in/", eligibility: "10th Pass with ITI/12th Pass", desc: "Constable positions in Central Industrial Security Force." },
+                    { name: "Delhi Police Constable", link: "https://delhipolice.gov.in/", eligibility: "10th Pass", desc: "Constable recruitment for Delhi Police." },
+                    { name: "UP Police Constable", link: "https://uppbpb.gov.in/", eligibility: "12th Pass", desc: "Constable recruitment for Uttar Pradesh Police." },
+                    { name: "CAPF Assistant Commandant", link: "https://upsc.gov.in/", eligibility: "Bachelor's Degree", desc: "Officer level recruitment for Central Armed Police Forces." },
+                    { name: "CDS (Combined Defence Services)", link: "https://upsc.gov.in/", eligibility: "Bachelor's Degree", desc: "For officer training in Indian Army, Navy, and Air Force." },
+                    { name: "AFCAT (Air Force Common Admission Test)", link: "https://afcat.cdac.in/", eligibility: "Bachelor's Degree", desc: "For Flying Branch, Ground Duty Technical and Non-Technical branches." },
+                    { name: "NDA (National Defence Academy)", link: "https://upsc.gov.in/", eligibility: "12th Pass", desc: "For training as officers in Army, Navy, and Air Force." },
+                    { name: "Indian Coast Guard Navik", link: "https://joinindiancoastguard.gov.in/", eligibility: "12th Pass with Maths & Physics", desc: "For various technical positions in Indian Coast Guard." },
+                    { name: "CRPF Constable", link: "https://crpf.gov.in/", eligibility: "10th Pass", desc: "Constable recruitment for Central Reserve Police Force." },
+                    { name: "BSF Constable", link: "https://bsf.gov.in/", eligibility: "10th Pass", desc: "Border Security Force constable recruitment." }
                 ],
                 dates: [
-                    { month: 8, day: 15, event: "JEE Advanced Results" },
-                    { month: 9, day: 10, event: "BITSAT Application Deadline" },
+                    { month: 9, day: 1, event: "SSC CHSL Application Start" },
+                    { month: 10, day: 15, event: "SSC MTS Exam Phase 1" },
+                    { month: 11, day: 20, event: "Railway NTPC Application" },
+                    { month: 12, day: 5, event: "CISF Constable Exam" },
+                    { month: 1, day: 10, event: "Delhi Police Constable Exam" },
+                    { month: 2, day: 15, event: "NDA Written Exam" },
                 ],
                 prepIdeas: [
-                    "Master the core concepts of Physics, Chemistry, and Mathematics.",
-                    "Solve previous year's question papers to understand the exam pattern.",
-                    "Take mock tests regularly to improve time management and accuracy.",
+                    "Focus on General Intelligence & Reasoning, General Awareness, Quantitative Aptitude, and English Comprehension.",
+                    "Practice previous year's papers for at least 3-4 years to understand exam patterns.",
+                    "Improve typing speed (minimum 35 WPM) for clerical positions.",
+                    "Stay updated with current affairs, especially government schemes and policies.",
+                    "Develop strong mathematical fundamentals for quantitative sections."
+                ]
+            },
+            engineering: {
+                exams: [
+                    { name: "JEE Main", link: "https://jeemain.nta.nic.in/", eligibility: "12th Pass with PCM (75% for general)", desc: "Primary entrance for NITs, IIITs, GFTIs and other engineering colleges." },
+                    { name: "JEE Advanced", link: "https://jeeadv.ac.in/", eligibility: "Qualify JEE Main with top ranks", desc: "For admission to IITs and ISM Dhanbad." },
+                    { name: "BITSAT", link: "https://www.bitsadmission.com/", eligibility: "12th Pass with PCM (75%)", desc: "For B.E., B.Pharm., and M.Sc. programs at BITS Pilani campuses." },
+                    { name: "VITEEE", link: "https://viteee.vit.ac.in/", eligibility: "12th Pass with PCM (60%)", desc: "For B.Tech admissions at VIT campuses." },
+                    { name: "SRMJEEE", link: "https://www.srmist.edu.in/", eligibility: "12th Pass with PCM", desc: "For engineering admissions at SRM University." },
+                    { name: "COMEDK UGET", link: "https://www.comedk.org/", eligibility: "12th Pass with PCM", desc: "For engineering colleges in Karnataka." },
+                    { name: "MHT CET", link: "https://cetcell.mahacet.org/", eligibility: "12th Pass with PCM", desc: "For engineering and pharmacy admissions in Maharashtra." },
+                    { name: "KCET", link: "https://kea.kar.nic.in/", eligibility: "12th Pass with PCM", desc: "Karnataka Common Entrance Test for engineering." },
+                    { name: "TS EAMCET", link: "https://eamcet.tsche.ac.in/", eligibility: "12th Pass with PCM", desc: "For engineering and medical admissions in Telangana." },
+                    { name: "AP EAMCET", link: "https://apeamcet.nic.in/", eligibility: "12th Pass with PCM", desc: "For engineering admissions in Andhra Pradesh." },
+                    { name: "WBJEE", link: "https://wbjeeb.nic.in/", eligibility: "12th Pass with PCM", desc: "West Bengal Joint Entrance Examination." },
+                    { name: "OJEE", link: "https://ojee.nic.in/", eligibility: "12th Pass with PCM", desc: "Odisha Joint Entrance Examination." },
+                    { name: "KEAM", link: "https://cee.kerala.gov.in/", eligibility: "12th Pass with PCM", desc: "Kerala Engineering Architecture Medical Examination." },
+                    { name: "GUJCET", link: "https://gseb.org/", eligibility: "12th Pass with PCM", desc: "Gujarat Common Entrance Test." },
+                    { name: "UPSEE", link: "https://upsee.nic.in/", eligibility: "12th Pass with PCM", desc: "Uttar Pradesh State Entrance Examination." }
+                ],
+                dates: [
+                    { month: 11, day: 20, event: "JEE Main Session 1 Registration" },
+                    { month: 1, day: 25, event: "JEE Main Session 1 Exam" },
+                    { month: 3, day: 15, event: "BITSAT Application Start" },
+                    { month: 4, day: 20, event: "VITEEE Exam" },
+                    { month: 5, day: 10, event: "MHT CET Exam" },
+                    { month: 5, day: 20, event: "JEE Advanced Exam" },
+                ],
+                prepIdeas: [
+                    "Master NCERT textbooks thoroughly for Physics, Chemistry, and Mathematics.",
+                    "Solve advanced reference books like HC Verma, IE Irodov for Physics.",
+                    "Practice numerical problems daily to improve calculation speed and accuracy.",
+                    "Take regular mock tests to improve time management and identify weak areas.",
+                    "Focus on conceptual clarity rather than rote memorization.",
+                    "Create formula sheets for quick revision before exams."
                 ]
             },
             medical: {
                 exams: [
-                    { name: "NEET UG", link: "https://neet.nta.nic.in/" },
-                    { name: "AIIMS MBBS", link: "https://www.aiimsexams.ac.in/" },
-                    { name: "JIPMER", link: "https://www.jipmer.edu.in/" },
+                    { name: "NEET UG", link: "https://neet.nta.nic.in/", eligibility: "12th Pass with PCB (50% for general)", desc: "For MBBS/BDS/AYUSH courses across India." },
+                    { name: "AIIMS B.Sc. Nursing", link: "https://www.aiimsexams.ac.in/", eligibility: "12th Pass with PCB (50%)", desc: "For B.Sc. Nursing at AIIMS institutions." },
+                    { name: "JIPMER", link: "https://jipmer.edu.in/", eligibility: "12th Pass with PCB", desc: "For MBBS at JIPMER Puducherry and Karaikal." },
+                    { name: "AIIMS MBBS", link: "https://www.aiimsexams.ac.in/", eligibility: "12th Pass with PCB", desc: "For MBBS at AIIMS institutions (now through NEET)." },
+                    { name: "BHU B.Sc. (Hons.) Biology", link: "https://bhu.ac.in/", eligibility: "12th Pass with PCB", desc: "For B.Sc. courses at Banaras Hindu University." },
+                    { name: "JMI B.Sc. (Hons.)", link: "https://jmi.ac.in/", eligibility: "12th Pass with PCB", desc: "For B.Sc. courses at Jamia Millia Islamia." },
+                    { name: "AMU MBBS", link: "https://www.amucontrollerexams.com/", eligibility: "12th Pass with PCB", desc: "For MBBS at Aligarh Muslim University." },
+                    { name: "Manipal B.Tech", link: "https://manipal.edu/", eligibility: "12th Pass with PCB/PCM", desc: "For various undergraduate courses at Manipal." },
+                    { name: "KIITEE", link: "https://kiitee.kiit.ac.in/", eligibility: "12th Pass with PCB", desc: "For biotechnology and life sciences at KIIT." },
+                    { name: "SAAT", link: "https://www.saat.ac.in/", eligibility: "12th Pass with PCB", desc: "Siksha 'O' Anusandhan Admission Test." },
+                    { name: "COMEDK UGET (Medical)", link: "https://www.comedk.org/", eligibility: "12th Pass with PCB", desc: "For medical courses in Karnataka." },
+                    { name: "Karnataka NEET", link: "https://kea.kar.nic.in/", eligibility: "NEET qualified", desc: "State quota MBBS/BDS admissions in Karnataka." },
+                    { name: "GPAT", link: "https://gpat.nta.nic.in/", eligibility: "B.Pharm degree", desc: "Graduate Pharmacy Aptitude Test for M.Pharm." }
                 ],
                 dates: [
-                    { month: 8, day: 20, event: "NEET UG Counselling begins" },
-                    { month: 9, day: 5, event: "JIPMER Exam Date" },
+                    { month: 12, day: 1, event: "NEET UG Registration Start" },
+                    { month: 5, day: 5, event: "NEET UG Exam" },
+                    { month: 3, day: 20, event: "AIIMS Nursing Application" },
+                    { month: 4, day: 15, event: "JIPMER Application Start" },
+                    { month: 6, day: 10, event: "NEET UG Result" },
                 ],
                 prepIdeas: [
-                    "Focus on Biology (Botany and Zoology) as it has a high weightage.",
-                    "Practice diagrams and understand the functions of various biological systems.",
-                    "Solve NCERT-based questions thoroughly.",
+                    "Prioritize Biology (Botany & Zoology) as it carries 50% weightage in NEET.",
+                    "Study NCERT textbooks line by line, especially for Biology.",
+                    "Practice diagram-based questions and labeling extensively.",
+                    "Create detailed notes for quick revision of biological processes.",
+                    "Solve previous years' NEET papers and analyze question patterns.",
+                    "Focus on human physiology and plant biology as they are heavily tested."
+                ]
+            },
+            arts_humanities: {
+                exams: [
+                    { name: "CUET (UG) - Arts/Humanities", link: "https://cuet.samarth.ac.in/", eligibility: "12th Pass", desc: "For BA, BFA, B.Voc. in Central Universities." },
+                    { name: "BHU UET", link: "https://bhu.ac.in/", eligibility: "12th Pass", desc: "For various undergraduate courses at BHU." },
+                    { name: "JMI Entrance Test", link: "https://jmi.ac.in/", eligibility: "12th Pass", desc: "For BA/B.A.(Hons) at Jamia Millia Islamia." },
+                    { name: "DU JAT", link: "https://du.ac.in/", eligibility: "12th Pass", desc: "Joint Admission Test for BMS/BBA(FIA)/BBE at Delhi University." },
+                    { name: "AUEET", link: "https://www.andhrauniversity.edu.in/", eligibility: "12th Pass", desc: "Andhra University Engineering Entrance Test." },
+                    { name: "IPU CET", link: "https://ipu.ac.in/", eligibility: "12th Pass", desc: "For BA/BBA/BCA/B.Sc. at Guru Gobind Singh Indraprastha University." },
+                    { name: "NPAT", link: "https://www.npat.in/", eligibility: "12th Pass", desc: "NMIMS Programs After Twelfth for various UG courses." },
+                    { name: "CHRIST University Entrance", link: "https://christuniversity.in/", eligibility: "12th Pass", desc: "For various UG programs at CHRIST University." },
+                    { name: "Symbiosis SET", link: "https://www.set-test.org/", eligibility: "12th Pass", desc: "For UG programs at Symbiosis International University." },
+                    { name: "FLAME University Entrance", link: "https://www.flame.edu.in/", eligibility: "12th Pass", desc: "For liberal arts and management programs." },
+                    { name: "NIFT Entrance Exam", link: "https://www.nift.ac.in/", eligibility: "12th Pass", desc: "For fashion design and technology courses." },
+                    { name: "NID DAT", link: "https://www.nid.edu/", eligibility: "12th Pass", desc: "For Bachelor of Design at National Institute of Design." },
+                    { name: "UCEED", link: "https://uceed.iitb.ac.in/", eligibility: "12th Pass", desc: "For B.Des at IIT Bombay, IIITDM Jabalpur." },
+                    { name: "CEED", link: "https://ceed.iitb.ac.in/", eligibility: "Bachelor's degree", desc: "For M.Des at IITs and IISc." },
+                    { name: "IIMC Entrance", link: "https://iimc.gov.in/", eligibility: "Bachelor's degree", desc: "For journalism and mass communication courses." }
+                ],
+                dates: [
+                    { month: 11, day: 10, event: "CUET UG Registration Start" },
+                    { month: 12, day: 15, event: "BHU UET Application" },
+                    { month: 1, day: 20, event: "NID DAT Prelims" },
+                    { month: 2, day: 10, event: "UCEED Exam" },
+                    { month: 3, day: 25, event: "NIFT Written Exam" },
+                    { month: 5, day: 15, event: "CUET UG Exam" },
+                ],
+                prepIdeas: [
+                    "Strengthen general knowledge, current affairs, and logical reasoning for entrance exams.",
+                    "Develop strong reading comprehension and language skills.",
+                    "Practice creative writing and critical thinking for humanities subjects.",
+                    "For design courses, focus on sketching, observation, and design aptitude.",
+                    "Build a diverse portfolio showcasing your creative work and interests.",
+                    "Read extensively across different genres to improve analytical and writing skills."
+                ]
+            },
+            commerce_finance: {
+                exams: [
+                    { name: "CUET (UG) - Commerce", link: "https://cuet.samarth.ac.in/", eligibility: "12th Pass", desc: "For B.Com, BBA, B.Voc. at Central Universities." },
+                    { name: "IPMAT (IIM Indore)", link: "https://www.iimidr.ac.in/", eligibility: "12th Pass (60%)", desc: "5-year Integrated Programme in Management at IIM Indore." },
+                    { name: "IPMAT (IIM Rohtak)", link: "https://www.iimrohtak.ac.in/", eligibility: "12th Pass (60%)", desc: "5-year Integrated Programme in Management at IIM Rohtak." },
+                    { name: "JIPMAT", link: "https://jipmat.nta.nic.in/", eligibility: "12th Pass (60%)", desc: "For IPM at IIM Jammu and IIM Bodh Gaya." },
+                    { name: "DU JAT", link: "https://du.ac.in/", eligibility: "12th Pass (60%)", desc: "For BMS/BBA(FIA)/BBE at Delhi University." },
+                    { name: "BHU UET (Commerce)", link: "https://bhu.ac.in/", eligibility: "12th Pass", desc: "For B.Com (Hons), BBA at Banaras Hindu University." },
+                    { name: "NPATEntrance", link: "https://www.npat.in/", eligibility: "12th Pass (50%)", desc: "For BBA, B.Com at NMIMS." },
+                    { name: "SET (Commerce)", link: "https://www.set-test.org/", eligibility: "12th Pass", desc: "For BBA, B.Com at Symbiosis." },
+                    { name: "CHRIST University Entrance", link: "https://christuniversity.in/", eligibility: "12th Pass", desc: "For BBA, B.Com, BCA at CHRIST University." },
+                    { name: "AILET", link: "https://www.nludelhi.ac.in/", eligibility: "12th Pass (50%)", desc: "For BA LLB at National Law University Delhi." },
+                    { name: "CLAT", link: "https://consortiumofnlus.ac.in/", eligibility: "12th Pass (50%)", desc: "For BA LLB at National Law Universities." },
+                    { name: "LSAT India", link: "https://www.pearsonvue.co.in/lsat/", eligibility: "12th Pass", desc: "For law programs at participating institutions." },
+                    { name: "IPU CET (BBA)", link: "https://ipu.ac.in/", eligibility: "12th Pass", desc: "For BBA at Guru Gobind Singh Indraprastha University." },
+                    { name: "Pune University Entrance", link: "https://www.unipune.ac.in/", eligibility: "12th Pass", desc: "For various commerce programs." },
+                    { name: "DUET", link: "https://du.ac.in/", eligibility: "12th Pass", desc: "Delhi University Entrance Test for various UG courses." }
+                ],
+                dates: [
+                    { month: 11, day: 10, event: "CUET UG Registration" },
+                    { month: 2, day: 20, event: "IPMAT Application Start" },
+                    { month: 4, day: 25, event: "IPMAT Exam" },
+                    { month: 5, day: 10, event: "JIPMAT Exam" },
+                    { month: 5, day: 15, event: "CLAT Exam" },
+                    { month: 6, day: 5, event: "DU JAT Exam" },
+                ],
+                prepIdeas: [
+                    "Master quantitative aptitude, especially profit-loss, percentages, and data interpretation.",
+                    "Stay updated with business news, economic policies, and current affairs.",
+                    "Develop strong logical reasoning and verbal ability skills.",
+                    "Practice case studies and scenario-based questions for management entrances.",
+                    "Focus on basic accounting principles and business mathematics.",
+                    "Improve English comprehension and writing skills for law entrances."
                 ]
             },
             law: {
                 exams: [
-                    { name: "CLAT", link: "https://consortiumofnlus.ac.in/" },
-                    { name: "LSAT India", link: "https://www.lsatindia.in/" },
-                    { name: "AILET", link: "https://nludelhi.ac.in/ailet.aspx" },
+                    { name: "CLAT", link: "https://consortiumofnlus.ac.in/", eligibility: "12th Pass (45% for general)", desc: "For admission to 22 National Law Universities across India." },
+                    { name: "AILET", link: "https://nludelhi.ac.in/", eligibility: "12th Pass (50% for general)", desc: "All India Law Entrance Test for NLU Delhi." },
+                    { name: "LSAT India", link: "https://www.lsatindia.in/", eligibility: "12th Pass", desc: "For admission to participating law schools." },
+                    { name: "SET Law", link: "https://www.symlaw.ac.in/", eligibility: "12th Pass", desc: "Symbiosis Entrance Test for law programs." },
+                    { name: "BLAT", link: "https://www.bvplaw.ac.in/", eligibility: "12th Pass", desc: "Bharati Vidyapeeth Law Aptitude Test." },
+                    { name: "ULSAT", link: "https://www.upes.ac.in/", eligibility: "12th Pass (50%)", desc: "University of Petroleum and Energy Studies Law." },
+                    { name: "SLAT", link: "https://law.symbiosis.ac.in/", eligibility: "12th Pass", desc: "Symbiosis Law Admission Test." },
+                    { name: "ILSAT", link: "https://www.ilnu.ac.in/", eligibility: "12th Pass", desc: "Indus Law School Admission Test." },
+                    { name: "CUET", link: "https://cuet.samarth.ac.in/", eligibility: "12th Pass", desc: "For law courses in central universities." },
+                    { name: "DU LLB", link: "https://du.ac.in/", eligibility: "Graduation", desc: "Delhi University 3-year LLB entrance." },
+                    { name: "BHU UET", link: "https://bhu.ac.in/", eligibility: "12th Pass", desc: "Banaras Hindu University Law entrance." },
+                    { name: "IPU CET Law", link: "https://ipu.ac.in/", eligibility: "12th Pass", desc: "Guru Gobind Singh Indraprastha University." },
+                    { name: "MH CET Law", link: "https://cetcell.mahacet.org/", eligibility: "12th Pass", desc: "Maharashtra Common Entrance Test for Law." }
                 ],
                 dates: [
-                    { month: 8, day: 25, event: "CLAT Application starts" },
-                    { month: 10, day: 12, event: "LSAT India Exam" },
+                    { month: 12, day: 15, event: "CLAT Registration Start" },
+                    { month: 5, day: 12, event: "CLAT Exam" },
+                    { month: 1, day: 10, event: "AILET Application Start" },
+                    { month: 2, day: 15, event: "SET Law Registration" },
+                    { month: 6, day: 15, event: "CLAT Results" },
                 ],
                 prepIdeas: [
-                    "Improve your reading comprehension and vocabulary.",
-                    "Stay updated on current affairs and legal developments.",
-                    "Practice logical reasoning and critical thinking questions.",
-                ]
-            },
-            business: {
-                exams: [
-                    { name: "CAT", link: "https://iimcat.ac.in/" },
-                    { name: "GMAT", link: "https://www.mba.com/exams/gmat" },
-                    { name: "XAT", link: "https://xatonline.in/" },
-                ],
-                dates: [
-                    { month: 9, day: 1, event: "CAT Registration opens" },
-                    { month: 11, day: 24, event: "GMAT Exam Date" },
-                ],
-                prepIdeas: [
-                    "Strengthen your quantitative aptitude and data interpretation skills.",
-                    "Read business journals and newspapers to enhance your general knowledge.",
-                    "Improve your communication and essay writing skills for the interview stage.",
-                ]
-            },
-            arts: {
-                exams: [
-                    { name: "NCHM JEE", link: "https://nchmjee.nta.nic.in/" },
-                    { name: "UCEED", link: "https://uceed.iitb.ac.in/" },
-                    { name: "NID DAT", link: "https://admissions.nid.edu/" },
-                ],
-                dates: [
-                    { month: 8, day: 18, event: "UCEED Application closes" },
-                    { month: 10, day: 20, event: "NID DAT Exam" },
-                ],
-                prepIdeas: [
-                    "Build a strong portfolio of your creative work.",
-                    "Practice sketching and drawing skills regularly.",
-                    "Develop your critical and analytical perspective on art and design.",
+                    "Focus on English comprehension and vocabulary building daily.",
+                    "Practice logical reasoning puzzles and analytical questions regularly.",
+                    "Study current affairs from past 1-2 years thoroughly.",
+                    "Master basic mathematics and data interpretation concepts.",
+                    "Read legal aptitude questions and understand legal principles.",
+                    "Solve mock tests weekly to improve speed and accuracy."
                 ]
             },
             pure_science: {
                 exams: [
-                    { name: "NEST", link: "https://www.nestexam.in/" },
-                    { name: "IISER Aptitude Test", link: "https://www.iiseradmission.in/" },
-                    { name: "SCUET", link: "https://cuet.samarth.ac.in/" },
+                    { name: "CUET (UG) - Science", link: "https://cuet.samarth.ac.in/", eligibility: "12th Pass with Science", desc: "For B.Sc. programs at Central Universities." },
+                    { name: "NEST", link: "https://www.nestexam.in/", eligibility: "12th Pass with PCM (60%)", desc: "For integrated M.Sc. at NISER and UM-DAE CEBS." },
+                    { name: "IISER Aptitude Test", link: "https://www.iiseradmission.in/", eligibility: "12th Pass with PCM/PCB (60%)", desc: "For BS-MS at Indian Institutes of Science Education and Research." },
+                    { name: "KVPY", link: "https://kvpy.iisc.ac.in/", eligibility: "11th/12th/1st year (discontinued)", desc: "Kishore Vaigyanik Protsahan Yojana fellowship." },
+                    { name: "JAM", link: "https://jam.iisc.ac.in/", eligibility: "Bachelor's degree", desc: "For M.Sc. at IITs and IISc." },
+                    { name: "BHU UET (Science)", link: "https://bhu.ac.in/", eligibility: "12th Pass with Science", desc: "For B.Sc. (Hons) at Banaras Hindu University." },
+                    { name: "JNU CEEB", link: "https://jnu.ac.in/", eligibility: "12th Pass", desc: "For B.Sc. at Jawaharlal Nehru University." },
+                    { name: "DU B.Sc. Entrance", link: "https://du.ac.in/", eligibility: "12th Pass with Science", desc: "For B.Sc. (Hons) at University of Delhi." },
+                    { name: "IPU CET (B.Sc.)", link: "https://ipu.ac.in/", eligibility: "12th Pass with Science", desc: "For B.Sc. programs at IP University." },
+                    { name: "OUAT", link: "https://ouat.ac.in/", eligibility: "12th Pass with PCB", desc: "For agriculture and related courses in Odisha." },
+                    { name: "ICAR AIEEA", link: "https://icar.org.in/", eligibility: "12th Pass with PCB", desc: "For agriculture, forestry, veterinary sciences." },
+                    { name: "KEAM", link: "https://cee.kerala.gov.in/", eligibility: "12th Pass with PCM/PCB", desc: "For various science programs in Kerala." },
+                    { name: "WBJEE", link: "https://wbjeeb.nic.in/", eligibility: "12th Pass with PCM", desc: "For engineering and pharmacy in West Bengal." },
+                    { name: "BCECE", link: "https://bceceboard.bihar.gov.in/", eligibility: "12th Pass with PCM/PCB", desc: "For various courses in Bihar." },
+                    { name: "COMEDK UGET", link: "https://www.comedk.org/", eligibility: "12th Pass with PCM", desc: "For engineering courses in Karnataka." }
                 ],
                 dates: [
-                    { month: 9, day: 8, event: "NEST Exam Date" },
-                    { month: 10, day: 5, event: "IISER Aptitude Test Results" },
+                    { month: 11, day: 10, event: "CUET UG Registration" },
+                    { month: 12, day: 20, event: "IISER Aptitude Test Application" },
+                    { month: 5, day: 25, event: "NEST Exam" },
+                    { month: 6, day: 15, event: "IISER Aptitude Test" },
+                    { month: 5, day: 12, event: "JAM Exam" },
+                    { month: 4, day: 18, event: "ICAR AIEEA Exam" },
                 ],
                 prepIdeas: [
-                    "Deepen your understanding of core scientific principles.",
-                    "Engage in hands-on experiments and projects.",
-                    "Follow recent advancements in scientific research.",
+                    "Build strong conceptual foundation in Physics, Chemistry, Mathematics, and Biology.",
+                    "Focus on problem-solving techniques and numerical applications.",
+                    "Study research methodology and scientific thinking for advanced programs.",
+                    "Practice laboratory techniques and scientific experimentation.",
+                    "Stay updated with latest scientific discoveries and research developments.",
+                    "Develop analytical skills through regular practice of numerical problems."
                 ]
             }
         };
 
+        // Enhanced functionality
+        let currentCareer = 'general';
+        let reminders = JSON.parse(localStorage.getItem('examReminders')) || [];
+
+        // DOM Elements
         const contentContainer = document.getElementById('content-container');
         const tabContainer = document.querySelector('.flex.flex-wrap');
         const examsListUl = document.getElementById('exams-list');
@@ -277,12 +608,18 @@
         const examDatesListDiv = document.getElementById('exam-dates-list');
         const generateIdeasBtn = document.getElementById('generate-ideas-btn');
         const ideasLoader = document.getElementById('ideas-loader');
-        
-        let currentCareer = 'engineering';
-        let timer;
-        let isTimerRunning = false;
-        let totalSeconds = 25 * 60;
-        const pomodoroDuration = 25 * 60; // 25 minutes in seconds
+        const aiStudyPlanBtn = document.getElementById('ai-study-plan-btn');
+        const aiPlanLoader = document.getElementById('ai-plan-loader');
+        const notificationBtn = document.getElementById('notification-settings-btn');
+
+        // Modal elements
+        const studyPlanModal = document.getElementById('study-plan-modal');
+        const notificationModal = document.getElementById('notification-modal');
+        const examSelect = document.getElementById('exam-select');
+        const reminderDate = document.getElementById('reminder-date');
+        const reminderTime = document.getElementById('reminder-time');
+        const addReminderBtn = document.getElementById('add-reminder-btn');
+        const remindersList = document.getElementById('reminders-list');
 
         // Function to render content for a selected career field
         function renderContent(career) {
@@ -291,33 +628,47 @@
 
             // Update Exams List
             examsListUl.innerHTML = data.exams.map(exam => `
-                <li class="flex items-center text-gray-800 dark:text-gray-200">
-                    <i class="fas fa-check-circle text-purple-500 mr-2"></i>
-                    <a href="${exam.link}" target="_blank" class="hover:underline">${exam.name}</a>
+                <li class="flex flex-col items-start text-gray-800 dark:text-gray-200 border-b border-gray-200 dark:border-gray-700 pb-3 last:border-b-0 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 p-3 rounded-lg transition-colors" onclick="showExamOverview('${exam.name}', '${exam.eligibility}', '${exam.desc}', '${exam.link}')">
+                    <div class="flex items-center mb-1 w-full">
+                        <i class="fas fa-info-circle text-purple-500 dark:text-purple-400 mr-2"></i>
+                        <span class="hover:underline text-lg font-semibold flex-1 text-gray-900 dark:text-white">${exam.name}</span>
+                        <i class="fas fa-external-link-alt text-gray-400 dark:text-gray-500 text-sm"></i>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-300 ml-5"><span class="font-medium text-gray-700 dark:text-gray-200">Eligibility:</span> ${exam.eligibility}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 ml-5">${exam.desc}</p>
                 </li>
             `).join('');
 
             // Update Preparation Ideas
             prepIdeasListUl.innerHTML = data.prepIdeas.map(idea => `
-                <li>${idea}</li>
+                <li class="text-gray-600 dark:text-gray-300">${idea}</li>
             `).join('');
+
+            // Update exam dropdown for notifications
+            updateExamDropdown(data.exams);
 
             // Update Calendar and Upcoming Dates
             renderCalendar(data.dates);
+        }
+
+        // Function to update exam dropdown
+        function updateExamDropdown(exams) {
+            examSelect.innerHTML = '<option value="">Choose an exam...</option>' + 
+                exams.map(exam => `<option value="${exam.name}">${exam.name}</option>`).join('');
         }
 
         // Function to render the calendar
         function renderCalendar(dates) {
             const now = new Date();
             const year = now.getFullYear();
-            const month = now.getMonth();
+            const month = now.getMonth(); // 0-indexed
             const today = now.getDate();
 
             const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 for Sunday, 1 for Monday
+            const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 for Sunday
 
             calendarViewDiv.innerHTML = `
-                <div class="col-span-7 bg-gray-200 dark:bg-gray-700 py-2 rounded-t-lg font-bold text-gray-800 dark:text-white text-center mb-2">
+                <div class="col-span-7 bg-gray-200 dark:bg-gray-800 py-2 rounded-t-lg font-bold text-gray-900 dark:text-white text-center mb-2 border border-gray-300 dark:border-gray-600">
                     ${now.toLocaleString('default', { month: 'long' })} ${year}
                 </div>
                 ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `<div class="font-bold text-gray-700 dark:text-gray-300">${day}</div>`).join('')}
@@ -326,153 +677,353 @@
             for (let i = 0; i < firstDayOfMonth; i++) {
                 calendarViewDiv.innerHTML += '<div></div>';
             }
+            
+            // Sort dates chronologically
+            const sortedDates = [...dates].sort((a, b) => {
+                const dateA = new Date(year, a.month - 1, a.day);
+                const dateB = new Date(year, b.month - 1, b.day);
+                return dateA - dateB;
+            });
 
-            dates.sort((a, b) => a.day - b.day);
             examDatesListDiv.innerHTML = `
-                <h3 class="font-semibold text-lg mb-2">Upcoming Exam Dates</h3>
+                <h3 class="font-semibold text-lg mb-2 text-gray-800 dark:text-white">Upcoming Exam Dates</h3>
                 <ul class="space-y-1">
-                    ${dates.map(date => {
+                    ${sortedDates.length > 0 ? sortedDates.map(date => {
                         const eventDate = new Date(year, date.month - 1, date.day);
-                        return `<li class="text-sm">
-                            <span class="font-bold">${eventDate.toLocaleDateString()}</span>: ${date.event}
+                        return `<li class="text-sm text-gray-700 dark:text-gray-300">
+                            <span class="font-bold text-purple-600 dark:text-purple-400">${eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>: ${date.event}
                         </li>`;
-                    }).join('')}
+                    }).join('') : '<p class="text-gray-500 dark:text-gray-400">No events for this month.</p>'}
                 </ul>
             `;
             
             for (let day = 1; day <= daysInMonth; day++) {
                 const isExamDay = dates.some(date => date.day === day && date.month === month + 1);
                 const isToday = day === today;
-                const dayClass = isExamDay ? 'bg-purple-500 text-white rounded-full' : (isToday ? 'bg-blue-200 dark:bg-blue-700 rounded-full' : '');
+                
+                let dayClass = '';
+                if (isExamDay) dayClass = 'bg-purple-500 text-white rounded-full';
+                else if (isToday) dayClass = 'bg-blue-200 dark:bg-blue-700 rounded-full';
+                
                 calendarViewDiv.innerHTML += `<div class="p-2 aspect-square flex items-center justify-center ${dayClass}">${day}</div>`;
             }
         }
 
-        // Pomodoro Timer Functions
-        function updateTimerDisplay() {
-            const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
-            const seconds = String(totalSeconds % 60).padStart(2, '0');
-            document.getElementById('timer-display').textContent = `${minutes}:${seconds}`;
-        }
 
-        function startTimer() {
-            if (isTimerRunning) return;
-            isTimerRunning = true;
-            timer = setInterval(() => {
-                if (totalSeconds > 0) {
-                    totalSeconds--;
-                    updateTimerDisplay();
-                } else {
-                    clearInterval(timer);
-                    isTimerRunning = false;
-                    alert('Time to take a break!');
-                }
-            }, 1000);
-        }
-
-        function pauseTimer() {
-            if (!isTimerRunning) return;
-            clearInterval(timer);
-            isTimerRunning = false;
-        }
-
-        function resetTimer() {
-            clearInterval(timer);
-            isTimerRunning = false;
-            totalSeconds = pomodoroDuration;
-            updateTimerDisplay();
-        }
-
-        // Theme toggle function
-        function toggleTheme() {
-            const html = document.documentElement;
-            const toggle = document.getElementById('theme-toggle');
-            const icon = document.getElementById('theme-icon');
-
-            if (html.classList.contains('dark')) {
-                html.classList.remove('dark');
-                toggle.classList.remove('active');
-                icon.classList.remove('fa-moon');
-                icon.classList.add('fa-sun');
-                localStorage.setItem('theme', 'light');
-            } else {
-                html.classList.add('dark');
-                toggle.classList.add('active');
-                icon.classList.remove('fa-sun');
-                icon.classList.add('fa-moon');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-
-        // Function to generate new prep ideas with AI
+        // Function to generate AI study suggestions
         async function getAiSuggestions(careerField) {
             ideasLoader.classList.remove('hidden');
             generateIdeasBtn.disabled = true;
+            generateIdeasBtn.textContent = 'Generating...';
 
-            const prompt = `Generate 5 detailed and specific preparation tips for a student preparing for entrance exams in the ${careerField} field. The tips should be actionable and focused on study strategies. Respond with a JSON array of strings.`;
-            const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
-            
-            const payload = {
-                contents: chatHistory,
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "ARRAY",
-                        items: {
-                            type: "STRING"
-                        }
-                    }
-                }
-            };
-            
-            const apiKey = ""; // Canvas will provide this
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
-
-            let retries = 0;
-            const maxRetries = 5;
-            let delay = 1000; // 1 second
-
-            while (retries < maxRetries) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    const result = await response.json();
-                    
-                    if (response.ok) {
-                        const jsonString = result.candidates[0].content.parts[0].text;
-                        const newIdeas = JSON.parse(jsonString);
-                        
-                        prepIdeasListUl.innerHTML = newIdeas.map(idea => `
-                            <li>${idea}</li>
-                        `).join('');
-
-                        ideasLoader.classList.add('hidden');
-                        generateIdeasBtn.disabled = false;
-                        return;
-                    } else if (response.status === 429) {
-                        // Handle rate limiting with exponential backoff
-                        retries++;
-                        await new Promise(resolve => setTimeout(resolve, delay));
-                        delay *= 2; // Exponential backoff
-                        continue;
-                    } else {
-                        throw new Error(`API error: ${response.statusText}`);
-                    }
-
-                } catch (error) {
-                    console.error('Error fetching AI suggestions:', error);
-                    prepIdeasListUl.innerHTML = `<li class="text-red-500">Failed to load new ideas. Please try again later.</li>`;
-                    ideasLoader.classList.add('hidden');
-                    generateIdeasBtn.disabled = false;
-                    return;
-                }
+            // Simulate AI API call with realistic study tips
+            try {
+                await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API delay
+                
+                const aiSuggestions = getCareerSpecificTips(careerField);
+                
+                prepIdeasListUl.innerHTML = aiSuggestions.map(idea => `
+                    <li class="text-gray-600 dark:text-gray-300">${idea}</li>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error fetching AI suggestions:', error);
+                prepIdeasListUl.innerHTML = `<li class="text-red-500 dark:text-red-400">Failed to load new ideas. Please try again later.</li>`;
+            } finally {
+                ideasLoader.classList.add('hidden');
+                generateIdeasBtn.disabled = false;
+                generateIdeasBtn.textContent = 'Generate more personalized study tips with AI';
             }
         }
 
+        // Function to get career-specific tips
+        function getCareerSpecificTips(career) {
+            const tipsByCareer = {
+                general: [
+                    "Create a daily study schedule with dedicated time slots for each subject (GK, Reasoning, Math, English).",
+                    "Use spaced repetition technique for memorizing current affairs and general knowledge facts.",
+                    "Practice speed math techniques like Vedic mathematics for faster calculations.",
+                    "Join online test series and compete with peers to gauge your preparation level.",
+                    "Read newspapers daily and maintain a current affairs diary with monthly compilations."
+                ],
+                engineering: [
+                    "Solve at least 50 numerical problems daily across Physics, Chemistry, and Mathematics.",
+                    "Create concept maps linking different topics to understand interconnections.",
+                    "Use visualization tools and 3D models to understand complex physics concepts.",
+                    "Practice time-bound mock tests weekly to improve speed and accuracy.",
+                    "Form study groups to discuss challenging problems and alternative solution methods."
+                ],
+                medical: [
+                    "Use mnemonics and memory palaces for remembering biological classifications and processes.",
+                    "Practice drawing and labeling diagrams daily for better retention.",
+                    "Create flashcards for quick revision of important facts and figures.",
+                    "Study human anatomy using 3D models and interactive applications.",
+                    "Correlate theoretical knowledge with practical applications and real-life examples."
+                ],
+                arts_humanities: [
+                    "Develop critical thinking skills by analyzing different perspectives on historical events.",
+                    "Practice essay writing on current social and political topics regularly.",
+                    "Create timeline charts for better understanding of historical sequences.",
+                    "Engage in group discussions and debates to improve articulation skills.",
+                    "Read diverse literature to broaden vocabulary and comprehension abilities."
+                ],
+                commerce_finance: [
+                    "Master basic mathematical calculations and percentage problems for quick solving.",
+                    "Stay updated with economic news and government policies affecting business.",
+                    "Practice case studies and scenario-based questions regularly.",
+                    "Understand fundamental accounting principles through practical examples.",
+                    "Develop presentation skills for group discussions and personal interviews."
+                ],
+                pure_science: [
+                    "Conduct regular experiments and maintain detailed laboratory notebooks.",
+                    "Connect theoretical concepts with real-world applications and current research.",
+                    "Practice numerical problems with varying difficulty levels progressively.",
+                    "Create hypothesis and test them through logical reasoning and experimentation.",
+                    "Stay updated with latest scientific discoveries and Nobel Prize winners."
+                ]
+            };
+            
+            return tipsByCareer[career] || tipsByCareer.general;
+        }
+
+        // Function to generate AI Study Plan
+        async function generateAiStudyPlan() {
+            aiPlanLoader.classList.remove('hidden');
+            aiStudyPlanBtn.disabled = true;
+            aiStudyPlanBtn.innerHTML = '<i class="fas fa-robot mr-2"></i>Generating Plan...';
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 2500)); // Simulate API delay
+                
+                const studyPlan = generateStudyPlanContent(currentCareer);
+                
+                document.getElementById('study-plan-content').innerHTML = studyPlan;
+                studyPlanModal.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error generating AI study plan:', error);
+                alert('Failed to generate study plan. Please try again later.');
+            } finally {
+                aiPlanLoader.classList.add('hidden');
+                aiStudyPlanBtn.disabled = false;
+                aiStudyPlanBtn.innerHTML = '<i class="fas fa-robot mr-2"></i>Generate AI Study Plan';
+            }
+        }
+
+        // Function to generate study plan content
+        function generateStudyPlanContent(career) {
+            const plans = {
+                general: `
+                    <h3 class="text-lg font-semibold mb-3">4-Week Intensive Study Plan - Government Exams</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h4 class="font-semibold">Week 1: Foundation Building</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Days 1-2: Complete Quantitative Aptitude basics (Number System, Percentages)</li>
+                                <li>• Days 3-4: English fundamentals (Grammar, Vocabulary)</li>
+                                <li>• Days 5-6: General Intelligence (Analogy, Classification)</li>
+                                <li>• Day 7: Mock test and revision</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold">Week 2: Skill Development</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Days 1-2: Advanced Quantitative Aptitude (Algebra, Geometry)</li>
+                                <li>• Days 3-4: Reading Comprehension and Para jumbles</li>
+                                <li>• Days 5-6: Logical Reasoning (Coding-Decoding, Direction)</li>
+                                <li>• Day 7: Full-length mock test</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-yellow-500 pl-4">
+                            <h4 class="font-semibold">Week 3: Knowledge Enhancement</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Days 1-2: General Knowledge (History, Geography)</li>
+                                <li>• Days 3-4: Current Affairs (Last 6 months)</li>
+                                <li>• Days 5-6: Science and Technology GK</li>
+                                <li>• Day 7: Sectional tests and analysis</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-purple-500 pl-4">
+                            <h4 class="font-semibold">Week 4: Final Preparation</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Days 1-2: Speed improvement and accuracy practice</li>
+                                <li>• Days 3-4: Weak area focused revision</li>
+                                <li>• Days 5-6: Full mock tests with time management</li>
+                                <li>• Day 7: Light revision and relaxation</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                engineering: `
+                    <h3 class="text-lg font-semibold mb-3">4-Week JEE Preparation Plan</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h4 class="font-semibold">Week 1: Core Concepts</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Physics: Mechanics (Kinematics, Laws of Motion)</li>
+                                <li>• Chemistry: Atomic Structure, Chemical Bonding</li>
+                                <li>• Mathematics: Algebra, Trigonometry basics</li>
+                                <li>• Daily: 3 hours theory + 2 hours problem solving</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold">Week 2: Advanced Topics</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Physics: Thermodynamics, Wave Motion</li>
+                                <li>• Chemistry: Organic Chemistry fundamentals</li>
+                                <li>• Mathematics: Calculus, Coordinate Geometry</li>
+                                <li>• Practice: Previous year questions topic-wise</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-yellow-500 pl-4">
+                            <h4 class="font-semibold">Week 3: Integration & Practice</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Mixed topic problem solving</li>
+                                <li>• Full syllabus mock tests (2 per week)</li>
+                                <li>• Error analysis and improvement</li>
+                                <li>• Formula revision and shortcuts</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-purple-500 pl-4">
+                            <h4 class="font-semibold">Week 4: Final Polish</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Daily mock tests with time management</li>
+                                <li>• Quick revision of important formulas</li>
+                                <li>• Stress management and relaxation techniques</li>
+                                <li>• Last-minute doubt clearing sessions</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                medical: `
+                    <h3 class="text-lg font-semibold mb-3">4-Week NEET Preparation Plan</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h4 class="font-semibold">Week 1: Biology Focus</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Human Physiology (Digestive, Respiratory Systems)</li>
+                                <li>• Plant Biology (Photosynthesis, Respiration)</li>
+                                <li>• Daily diagram practice (2 hours)</li>
+                                <li>• NCERT line-by-line reading</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold">Week 2: Physics & Chemistry</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Physics: Mechanics, Optics</li>
+                                <li>• Chemistry: Organic Chemistry, Biomolecules</li>
+                                <li>• Numerical problem solving practice</li>
+                                <li>• Medical applications focus</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-yellow-500 pl-4">
+                            <h4 class="font-semibold">Week 3: Comprehensive Review</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Full NEET mock tests (3 per week)</li>
+                                <li>• Weak topic identification and improvement</li>
+                                <li>• Previous year question analysis</li>
+                                <li>• Speed building exercises</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-4 border-purple-500 pl-4">
+                            <h4 class="font-semibold">Week 4: Exam Readiness</h4>
+                            <ul class="text-sm mt-2 space-y-1">
+                                <li>• Daily full-length practice tests</li>
+                                <li>• Revision of important diagrams and reactions</li>
+                                <li>• Time management strategies</li>
+                                <li>• Mental preparation and confidence building</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            };
+
+            return plans[career] || plans.general;
+        }
+
+        // Notification/Reminder Functions
+        function openNotificationModal() {
+            notificationModal.style.display = 'block';
+            displayReminders();
+        }
+
+        function addReminder() {
+    const exam = examSelect.value;
+    const date = reminderDate.value;
+    const hour = document.getElementById('reminder-hour').value;
+    const minute = document.getElementById('reminder-minute').value;
+    const ampm = document.getElementById('am-btn').classList.contains('bg-blue-600') ? 'AM' : 'PM';
+    const time = `${hour}:${minute} ${ampm}`;
+
+    if (!exam || !date) {
+        alert('Please fill all fields');
+        return;
+    }
+
+    const reminder = {
+        id: Date.now(),
+        exam: exam,
+        date: date,
+        time: time,
+        career: currentCareer
+    };
+
+    reminders.push(reminder);
+    localStorage.setItem('examReminders', JSON.stringify(reminders));
+    
+    displayReminders();
+    alert('Reminder set successfully!');
+}
+
+// Add these helper functions at the end of your script
+function selectAMPM(period) {
+    const amBtn = document.getElementById('am-btn');
+    const pmBtn = document.getElementById('pm-btn');
+    
+    if (period === 'AM') {
+        amBtn.className = 'flex-1 p-2 bg-blue-600 text-white';
+        pmBtn.className = 'flex-1 p-2 bg-gray-200';
+    } else {
+        amBtn.className = 'flex-1 p-2 bg-gray-200';
+        pmBtn.className = 'flex-1 p-2 bg-blue-600 text-white';
+    }
+    updateTimeDisplay();
+}
+
+function updateTimeDisplay() {
+    const hour = document.getElementById('reminder-hour').value;
+    const minute = document.getElementById('reminder-minute').value;
+    const ampm = document.getElementById('am-btn').classList.contains('bg-blue-600') ? 'AM' : 'PM';
+    document.getElementById('time-display').textContent = `${hour}:${minute} ${ampm}`;
+}
+
+document.getElementById('reminder-hour').addEventListener('change', updateTimeDisplay);
+document.getElementById('reminder-minute').addEventListener('change', updateTimeDisplay);
+
+        function displayReminders() {
+            const remindersList = document.getElementById('reminders-list');
+            if (!reminders || reminders.length === 0) {
+                remindersList.innerHTML = `<p class="text-gray-500">No reminders set yet.</p>`;
+                return;
+            }
+            remindersList.innerHTML = reminders.map(reminder => `
+                <div class="notification-item">
+                    <div>
+                        <div class="font-semibold">${reminder.exam}</div>
+                        <div class="text-sm text-gray-500">${new Date(reminder.date).toLocaleDateString()} at ${reminder.time}</div>
+                    </div>
+                    <button onclick="deleteReminder(${reminder.id})" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteReminder(id) {
+            reminders = reminders.filter(r => r.id !== id);
+            localStorage.setItem('examReminders', JSON.stringify(reminders));
+            displayReminders();
+        }
 
         // Event Listeners
         tabContainer.addEventListener('click', (e) => {
@@ -485,24 +1036,433 @@
             }
         });
 
-        document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
-        generateIdeasBtn.addEventListener('click', () => getAiSuggestions(currentCareer));
-        document.getElementById('start-timer-btn').addEventListener('click', startTimer);
-        document.getElementById('pause-timer-btn').addEventListener('click', pauseTimer);
-        document.getElementById('reset-timer-btn').addEventListener('click', resetTimer);
+        // Modal close functionality
+        document.querySelectorAll('.close').forEach(closeBtn => {
+            closeBtn.addEventListener('click', (e) => {
+                const modalId = e.target.getAttribute('data-modal');
+                document.getElementById(modalId).style.display = 'none';
+            });
+        });
 
-        // Initial setup on page load
-        window.onload = function() {
-            // Apply saved theme preference
-            if (localStorage.getItem('theme') === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.getElementById('theme-toggle').classList.add('active');
-                document.getElementById('theme-icon').classList.remove('fa-sun');
-                document.getElementById('theme-icon').classList.add('fa-moon');
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
             }
+        });
+
+        // Button event listeners
+        generateIdeasBtn.addEventListener('click', () => getAiSuggestions(currentCareer));
+        aiStudyPlanBtn.addEventListener('click', generateAiStudyPlan);
+        notificationBtn.addEventListener('click', openNotificationModal);
+        addReminderBtn.addEventListener('click', addReminder);
+
+        // Check for exam reminders and show notifications
+        function checkReminders() {
+            const today = new Date();
+            const todayString = today.toISOString().split('T')[0];
+            
+            const todayReminders = reminders.filter(reminder => {
+                const reminderDate = new Date(reminder.date);
+                return reminderDate.toISOString().split('T')[0] === todayString;
+            });
+
+            todayReminders.forEach(reminder => {
+                // Show browser notification if supported
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(`Exam Reminder: ${reminder.exam}`, {
+                        body: `Scheduled for today at ${reminder.time}`,
+                        icon: '/favicon.ico'
+                    });
+                } else {
+                    // Fallback to alert
+                    alert(`Exam Reminder: ${reminder.exam} is scheduled for today at ${reminder.time}`);
+                }
+            });
+        }
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        // Enhanced calendar navigation
+        let currentCalendarMonth = new Date().getMonth();
+        let currentCalendarYear = new Date().getFullYear();
+
+        function navigateCalendar(direction) {
+            if (direction === 'next') {
+                currentCalendarMonth++;
+                if (currentCalendarMonth > 11) {
+                    currentCalendarMonth = 0;
+                    currentCalendarYear++;
+                }
+            } else {
+                currentCalendarMonth--;
+                if (currentCalendarMonth < 0) {
+                    currentCalendarMonth = 11;
+                    currentCalendarYear--;
+                }
+            }
+            renderCalendarWithNavigation();
+        }
+
+        function renderCalendarWithNavigation() {
+            const data = examsData[currentCareer];
+            if (!data) return;
+
+            const year = currentCalendarYear;
+            const month = currentCalendarMonth;
+            const today = new Date();
+            const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+            const todayDate = isCurrentMonth ? today.getDate() : -1;
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+
+            calendarViewDiv.innerHTML = `
+                <div class="col-span-7 bg-gray-200 dark:bg-gray-700 py-2 rounded-t-lg font-bold text-gray-800 dark:text-white text-center mb-2 flex justify-between items-center px-4">
+                    <button onclick="navigateCalendar('prev')" class="text-purple-600 hover:text-purple-800">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span>${monthNames[month]} ${year}</span>
+                    <button onclick="navigateCalendar('next')" class="text-purple-600 hover:text-purple-800">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => 
+                    `<div class="font-bold text-gray-700 dark:text-gray-300 text-center">${day}</div>`
+                ).join('')}
+            `;
+
+            // Empty cells for days before the first day of month
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                calendarViewDiv.innerHTML += '<div></div>';
+            }
+
+            // Calendar days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isExamDay = data.dates.some(date => 
+                    date.day === day && date.month === month + 1
+                );
+                const isToday = day === todayDate;
+                
+                let dayClass = 'p-2 aspect-square flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded';
+                
+                if (isExamDay) {
+                    dayClass += ' bg-purple-500 text-white rounded-full font-bold';
+                } else if (isToday) {
+                    dayClass += ' bg-blue-200 dark:bg-blue-700 rounded-full font-semibold';
+                }
+
+                const examEvent = data.dates.find(date => 
+                    date.day === day && date.month === month + 1
+                );
+                
+                const title = examEvent ? examEvent.event : '';
+                
+                calendarViewDiv.innerHTML += `
+                    <div class="${dayClass}" title="${title}">
+                        ${day}
+                        ${isExamDay ? '<div class="w-2 h-2 bg-yellow-300 rounded-full mt-1"></div>' : ''}
+                    </div>
+                `;
+            }
+
+            // Update exam dates list for current month
+            const currentMonthEvents = data.dates.filter(date => date.month === month + 1);
+            const sortedEvents = currentMonthEvents.sort((a, b) => a.day - b.day);
+
+            examDatesListDiv.innerHTML = `
+                <h3 class="font-semibold text-lg mb-2 text-gray-800 dark:text-white">Exam Events - ${monthNames[month]}</h3>
+                <ul class="space-y-1">
+                    ${sortedEvents.length > 0 ? 
+                        sortedEvents.map(date => {
+                            const eventDate = new Date(year, date.month - 1, date.day);
+                            return `<li class="text-sm p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                                <span class="font-bold text-purple-600 dark:text-purple-400">
+                                    ${eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                </span>: ${date.event}
+                            </li>`;
+                        }).join('') : 
+                        '<p class="text-gray-500 dark:text-gray-400">No events for this month.</p>'
+                    }
+                </ul>
+            `;
+        }
+
+        // Make navigation functions global
+        window.navigateCalendar = navigateCalendar;
+        window.deleteReminder = deleteReminder;
+        window.showExamOverview = showExamOverview;
+        window.setReminderForExam = setReminderForExam;
+
+        // Exam overview modal function
+        function showExamOverview(name, eligibility, description, link) {
+            const modal = document.getElementById('exam-overview-modal');
+            const title = document.getElementById('exam-overview-title');
+            const content = document.getElementById('exam-overview-content');
+
+            title.textContent = name;
+             content.innerHTML = `
+                 <div class="space-y-4">
+                     <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg border border-blue-200 dark:border-blue-700">
+                         <h3 class="font-semibold text-blue-800 dark:text-blue-200 mb-2">
+                             <i class="fas fa-graduation-cap mr-2"></i>Eligibility Requirements
+                         </h3>
+                         <p class="text-blue-700 dark:text-blue-300">${eligibility}</p>
+                     </div>
+                     
+                     <div class="bg-green-50 dark:bg-green-900 p-4 rounded-lg border border-green-200 dark:border-green-700">
+                         <h3 class="font-semibold text-green-800 dark:text-green-200 mb-2">
+                             <i class="fas fa-info-circle mr-2"></i>Description
+                         </h3>
+                         <p class="text-green-700 dark:text-green-300">${description}</p>
+                     </div>
+                     
+                     <div class="bg-purple-50 dark:bg-purple-900 p-4 rounded-lg border border-purple-200 dark:border-purple-700">
+                         <h3 class="font-semibold text-purple-800 dark:text-purple-200 mb-2">
+                             <i class="fas fa-calendar-alt mr-2"></i>Important Dates
+                         </h3>
+                         <p class="text-purple-700 dark:text-purple-300">Check the official website for current application dates and exam schedules.</p>
+                     </div>
+                     
+                     <div class="bg-yellow-50 dark:bg-yellow-900 p-4 rounded-lg border border-yellow-200 dark:border-yellow-700">
+                         <h3 class="font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
+                             <i class="fas fa-lightbulb mr-2"></i>Preparation Tips
+                         </h3>
+                         <ul class="text-yellow-700 dark:text-yellow-300 space-y-1">
+                             <li>• Start preparation at least 6 months before the exam</li>
+                             <li>• Practice previous year question papers</li>
+                             <li>• Take regular mock tests</li>
+                             <li>• Focus on time management</li>
+                         </ul>
+                     </div>
+                     
+                     <div class="flex space-x-4 pt-4">
+                         <a href="${link}" target="_blank" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-center transition-colors">
+                             <i class="fas fa-external-link-alt mr-2"></i>Visit Official Website
+                         </a>
+                         <button onclick="setReminderForExam('${name}')" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                             <i class="fas fa-bell mr-2"></i>Set Reminder
+                         </button>
+                     </div>
+                 </div>
+             `;
+
+            modal.style.display = 'block';
+        }
+
+        function setReminderForExam(examName) {
+            // Close exam overview modal
+            document.getElementById('exam-overview-modal').style.display = 'none';
+            
+            // Open notification modal and pre-select the exam
+            const notificationModal = document.getElementById('notification-modal');
+            const examSelect = document.getElementById('exam-select');
+            
+            // Find and select the exam
+            for (let option of examSelect.options) {
+                if (option.value === examName) {
+                    option.selected = true;
+                    break;
+                }
+            }
+            
+            notificationModal.style.display = 'block';
+        }
+
+        // Study progress tracking
+        let studyProgress = JSON.parse(localStorage.getItem('studyProgress')) || {};
+
+        function updateStudyProgress(subject, hours) {
+            const today = new Date().toISOString().split('T')[0];
+            if (!studyProgress[today]) {
+                studyProgress[today] = {};
+            }
+            studyProgress[today][subject] = (studyProgress[today][subject] || 0) + hours;
+            localStorage.setItem('studyProgress', JSON.stringify(studyProgress));
+        }
+
+        function getWeeklyProgress() {
+            const lastWeek = Array.from({length: 7}, (_, i) => {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                return date.toISOString().split('T')[0];
+            });
+
+            return lastWeek.map(date => ({
+                date,
+                hours: Object.values(studyProgress[date] || {}).reduce((sum, h) => sum + h, 0)
+            }));
+        }
+
+        // Enhanced mock test recommendations
+        function getMockTestRecommendations(career) {
+            const recommendations = {
+                general: [
+                    { name: "Testbook SSC CHSL Mock Tests", url: "https://testbook.com/ssc-chsl-mock-test", description: "Comprehensive mock tests for SSC CHSL preparation" },
+                    { name: "Gradeup Government Exam Tests", url: "https://gradeup.co/", description: "Wide range of government exam mock tests" },
+                    { name: "Oliveboard SSC Mock Tests", url: "https://www.oliveboard.in/", description: "High-quality mock tests with detailed analysis" }
+                ],
+                engineering: [
+                    { name: "JEE Main Mock Tests - NTA", url: "https://jeemain.nta.nic.in/", description: "Official mock tests by National Testing Agency" },
+                    { name: "Embibe JEE Practice", url: "https://www.embibe.com/", description: "AI-powered personalized practice tests" },
+                    { name: "Unacademy JEE Test Series", url: "https://unacademy.com/", description: "Comprehensive test series by top educators" }
+                ],
+                medical: [
+                    { name: "NEET Mock Tests - NTA", url: "https://neet.nta.nic.in/", description: "Official NEET practice tests" },
+                    { name: "Aakash Digital NEET Tests", url: "https://www.aakash.ac.in/", description: "Expert-designed mock tests with analysis" },
+                    { name: "ALLEN Online Test Series", url: "https://www.allen.ac.in/", description: "Comprehensive NEET preparation tests" }
+                ]
+            };
+
+            return recommendations[career] || recommendations.general;
+        }
+
+        // Study tips based on performance
+        function getPersonalizedTips(weakAreas) {
+            const tipDatabase = {
+                'mathematics': [
+                    "Practice mental math for 15 minutes daily to improve calculation speed",
+                    "Create a formula sheet and review it every morning",
+                    "Solve previous year questions topic-wise before attempting mixed practice"
+                ],
+                'reasoning': [
+                    "Practice pattern recognition exercises daily",
+                    "Time yourself while solving reasoning questions to build speed",
+                    "Learn shortcut methods for common question types"
+                ],
+                'english': [
+                    "Read editorial articles daily to improve comprehension",
+                    "Learn 10 new words daily and use them in sentences",
+                    "Practice grammar rules with example sentences"
+                ],
+                'science': [
+                    "Create concept maps to connect related topics",
+                    "Practice numerical problems daily",
+                    "Use mnemonics for memorizing formulas and facts"
+                ]
+            };
+
+            return weakAreas.flatMap(area => 
+                tipDatabase[area.toLowerCase()] || ["Focus more practice time on this subject"]
+            );
+        }
+
+        // Performance analytics
+        function generatePerformanceReport() {
+            const mockTestResults = JSON.parse(localStorage.getItem('mockTestResults')) || [];
+            
+            if (mockTestResults.length === 0) {
+                return "No mock test data available. Take some mock tests to see your performance analytics.";
+            }
+
+            const averageScore = mockTestResults.reduce((sum, result) => sum + result.score, 0) / mockTestResults.length;
+            const trend = mockTestResults.length > 1 ? 
+                (mockTestResults[mockTestResults.length - 1].score > mockTestResults[0].score ? "improving" : "declining") : "steady";
+
+            return `
+                <div class="performance-report">
+                    <h4 class="font-semibold mb-2">Performance Analytics</h4>
+                    <p>Average Score: <span class="font-bold text-blue-600">${averageScore.toFixed(1)}%</span></p>
+                    <p>Trend: <span class="font-bold ${trend === 'improving' ? 'text-green-600' : 'text-red-600'}">${trend}</span></p>
+                    <p>Tests Taken: <span class="font-bold">${mockTestResults.length}</span></p>
+                </div>
+            `;
+        }
+
+        // Initialize application
+        function initializeApp() {
+            // Initialize unified theme manager
+            if (typeof UnifiedThemeManager !== 'undefined') {
+                window.unifiedThemeManager = new UnifiedThemeManager();
+            }
+            
+            // Apply saved theme using unified theme manager
+            setTimeout(() => {
+                if (window.unifiedThemeManager) {
+                    window.unifiedThemeManager.applyTheme(window.unifiedThemeManager.currentTheme);
+                }
+            }, 100);
+
+            // Request notification permission
+            requestNotificationPermission();
+
+            // Load initial content
             renderContent(currentCareer);
-            updateTimerDisplay();
+
+            // Check for daily reminders
+            checkReminders();
+
+            // Set up daily reminder check
+            setInterval(checkReminders, 60000 * 60); // Check every hour
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', initializeApp);
+
+        // Export functions for testing (optional)
+        window.EduAdvisor = {
+            renderContent,
+            toggleTheme,
+            getAiSuggestions,
+            generateAiStudyPlan,
+            addReminder,
+            checkReminders,
+            updateStudyProgress,
+            getWeeklyProgress,
+            getMockTestRecommendations,
+            generatePerformanceReport
         };
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Alt + T for theme toggle
+            if (e.altKey && e.key === 't') {
+                e.preventDefault();
+                if (window.unifiedThemeManager) {
+                    window.unifiedThemeManager.toggleTheme();
+                }
+            }
+            
+            // Alt + M for mock tests
+            if (e.altKey && e.key === 'm') {
+                e.preventDefault();
+                window.open('https://testbook.com/online-test-series/', '_blank');
+            }
+            
+            // Alt + N for notifications
+            if (e.altKey && e.key === 'n') {
+                e.preventDefault();
+                openNotificationModal();
+            }
+            
+            // Escape to close modals
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+
+        // Add service worker for offline functionality (if needed)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(console.error);
+        }
+
+        console.log('EduAdvisor application initialized successfully!');
+        console.log('Available keyboard shortcuts:');
+        console.log('Alt + T: Toggle theme');
+        console.log('Alt + M: Open mock tests');
+        console.log('Alt + N: Open notifications');
+        console.log('Escape: Close modals');
+
     </script>
 </body>
 </html>

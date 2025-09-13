@@ -3,516 +3,427 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduAdvisor | Skill Assessment</title>
-    <!-- Tailwind CSS -->
+    <title>High School Skill Assessment</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    <!-- Unified Theme Manager -->
+    <script src="{{ url_for('static', filename='js/unified-theme-manager.js') }}"></script>
+    <!-- Global Progress Tracker (for compatibility) -->
+    <script src="{{ url_for('static', filename='js/global-progress-tracker.js') }}"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        /* Ensure proper layout with sidebar */
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0f4f8;
-        }
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 24px;
-        }
-        .card {
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            padding: 32px;
-        }
-        .btn-category {
-            padding: 12px 24px;
-            border-radius: 9999px;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-        .btn-category.active {
-            background-color: #4338ca;
-            color: white;
-            border-color: #4338ca;
-            box-shadow: 0 4px 15px rgba(67, 56, 202, 0.3);
-        }
-        .btn-category:hover:not(.active) {
-            background-color: #e5e7eb;
-        }
-        .option-item {
-            display: flex;
-            align-items: center;
-            padding: 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border: 2px solid #e5e7eb;
-            margin-bottom: 12px;
-        }
-        .option-item:hover {
-            background-color: #f3f4f6;
-            transform: translateY(-2px);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-        .option-item.selected {
-            border-color: #4338ca;
-            background-color: #e0e7ff;
-            color: #4338ca;
-            font-weight: 600;
-        }
-        .option-item.correct {
-            background-color: #d1fae5;
-            border-color: #10b981;
-            color: #10b981;
-            font-weight: 700;
-        }
-        .option-item.incorrect {
-            background-color: #fee2e2;
-            border-color: #ef4444;
-            color: #ef4444;
-            font-weight: 700;
-        }
-        .submit-btn {
-            background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 12px 24px;
-            border-radius: 9999px;
-            font-weight: 700;
+            background: var(--bg-primary);
+            color: var(--text-primary);
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
         }
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.6);
+        
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+            padding: 1rem 1rem 1rem 1rem;
         }
-        .result-box {
-            background-color: #f3f4f6;
-            border-radius: 8px;
-            padding: 20px;
-            text-align: center;
+        
+        @media (max-width: 1023px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+        
+        .skill-card {
+            transition: all 0.3s ease;
+        }
+        .skill-card:hover {
+            transform: translateY(-5px);
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        .badge-animation {
+            animation: bounce 0.5s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .question-card {
+            animation: fadeInSlide 0.5s ease-out;
+        }
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 5px rgba(99, 102, 241, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.8), 0 0 30px rgba(99, 102, 241, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(99, 102, 241, 0.5); }
+        }
+        .streak-fire {
+            animation: fire 1s ease-in-out infinite alternate;
+        }
+        @keyframes fire {
+            0% { transform: rotate(-2deg) scale(1); }
+            100% { transform: rotate(2deg) scale(1.1); }
+        }
+        .celebration {
+            animation: celebrate 0.6s ease-in-out;
+        }
+        @keyframes celebrate {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            50% { transform: scale(1.2) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .floating-hearts {
+            position: fixed;
+            pointer-events: none;
+            animation: floatUp 3s linear;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-100px); }
+        }
+        .level-up {
+            animation: levelUp 1s ease-out;
+        }
+        @keyframes levelUp {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .motivational-shake {
+            animation: motivationalShake 0.5s ease-in-out;
+        }
+        @keyframes motivationalShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
         }
     </style>
 </head>
-<body class="bg-gray-100">
+<body class="min-h-screen" data-theme="light">
+    <!-- Global Sidebar -->
+    {% include 'components/global_sidebar.html' %}
+    
+    <!-- Main Content -->
+    <div class="main-content ml-60 px-4">
+        <!-- Header -->
+        <header class="bg-white shadow-lg rounded-lg mb-6">
+            <div class="px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-3xl font-bold text-indigo-600">
+                        <i class="fas fa-graduation-cap mr-2"></i>
+                        Skill Assessment Hub
+                    </h1>
+                    <div class="flex items-center space-x-4">
+                        <!-- Streak Counter -->
+                        <div class="px-4 py-2 rounded-full" id="streakContainer" style="display: none; background-color: var(--hover-bg); border: 1px solid var(--border-color);">
+                            <i class="fas fa-fire streak-fire" style="color: #ea580c;"></i>
+                            <span class="font-semibold ml-1" style="color: var(--text-primary);" id="streakCount">0 Streak</span>
+                        </div>
+                        <!-- Level Display -->
+                        <div class="px-4 py-2 rounded-full" style="background-color: var(--hover-bg); border: 1px solid var(--border-color);">
+                            <i class="fas fa-star" style="color: #7c3aed;"></i>
+                            <span class="font-semibold ml-1" style="color: var(--text-primary);" id="levelDisplay">Level 1</span>
+                        </div>
+                        <!-- Points -->
+                        <div class="px-4 py-2 rounded-full" style="background-color: var(--hover-bg); border: 1px solid var(--border-color);">
+                            <i class="fas fa-coins" style="color: #d97706;"></i>
+                            <span class="font-semibold ml-1" style="color: var(--text-primary);" id="totalPoints">0 Points</span>
+                        </div>
+                        <!-- Badges -->
+                        <div class="px-4 py-2 rounded-full" style="background-color: var(--hover-bg); border: 1px solid var(--border-color);">
+                            <i class="fas fa-trophy" style="color: #059669;"></i>
+                            <span class="font-semibold ml-1" style="color: var(--text-primary);" id="badgeCount">0 Badges</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
 
-    <div class="container p-6 md:p-8">
-        <h1 class="text-3xl md:text-4xl font-bold text-center mb-6 text-gray-800">Skill Assessment</h1>
-        <p class="text-center text-gray-500 mb-8">Choose a category to test your skills and get instant feedback!</p>
-
-        <!-- Category Selection -->
-        <div id="category-selection" class="flex flex-wrap justify-center gap-4 mb-10">
-            <button class="btn-category active" data-category="verbal">Verbal Reasoning</button>
-            <button class="btn-category" data-category="quantitative">Quantitative Aptitude</button>
-            <button class="btn-category" data-category="programming">Programming</button>
-            <button class="btn-category" data-category="analytical">Analytical Skills</button>
-            <button class="btn-category" data-category="creative">Creative Thinking</button>
-            <button class="btn-category" data-category="communication">Communication</button>
+        <!-- Main Content -->
+        <main class="py-4">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="text-center">
+            <div class="card rounded-xl shadow-xl p-8 max-w-4xl mx-auto">
+                <div class="text-6xl mb-6 pulse-glow">🎓</div>
+                <h2 class="text-4xl font-bold mb-4" style="color: var(--text-primary);">Ready to Discover Your Superpowers? 🚀</h2>
+                <p class="text-lg mb-6" style="color: var(--text-secondary);">
+                    Hey future leader! 👋 You've just graduated high school and the world is your oyster! 
+                    This fun assessment will help you discover your unique strengths and unlock your potential.
+                </p>
+                
+                <!-- Motivational Stats -->
+                <div class="grid md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 rounded-lg">
+                        <div class="text-2xl mb-2">🎯</div>
+                        <div class="font-bold">25 Fun Challenges</div>
+                        <div class="text-sm opacity-90">Across 5 skill areas</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-lg">
+                        <div class="text-2xl mb-2">🏆</div>
+                        <div class="font-bold">9 Badges to Unlock</div>
+                        <div class="text-sm opacity-90">Show off your achievements</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4 rounded-lg">
+                        <div class="text-2xl mb-2">💡</div>
+                        <div class="font-bold">Personalized Results</div>
+                        <div class="text-sm opacity-90">Career recommendations</div>
+                    </div>
+                </div>
+                
+                <!-- What You'll Discover -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">What You'll Discover About Yourself:</h3>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">🧮 Math Skills</span>
+                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">🔬 Science Aptitude</span>
+                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">📚 Language Mastery</span>
+                        <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">🧠 Critical Thinking</span>
+                        <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">🎨 Creativity Level</span>
+                    </div>
+                </div>
+                
+                <button onclick="startAssessment()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-4 rounded-lg text-xl font-semibold transition-all transform hover:scale-105 pulse-glow">
+                    <i class="fas fa-rocket mr-2"></i>
+                    Let's Discover Your Potential!
+                </button>
+                
+                <p class="text-sm text-gray-500 mt-4">⏱️ Takes about 10-15 minutes • 🎮 Fun & Interactive • 📊 Instant Results</p>
+            </div>
         </div>
 
-        <!-- Quiz Container -->
-        <div id="quiz-container" class="card">
+        <!-- Assessment Screen -->
+        <div id="assessmentScreen" class="hidden">
+            <!-- Enhanced Progress Bar -->
+            <div class="card rounded-lg shadow-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-lg font-semibold" style="color: var(--text-primary);">🎮 Your Adventure Progress</h3>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm" style="color: var(--text-secondary);" id="progressText">0/25 Questions</span>
+                        <div class="bg-blue-100 px-3 py-1 rounded-full">
+                            <span class="text-blue-800 text-sm font-semibold" id="percentageComplete">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-200 rounded-full h-4 relative overflow-hidden">
+                    <div id="progressBar" class="progress-bar bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-4 rounded-full relative" style="width: 0%">
+                        <div class="absolute inset-0 bg-white opacity-30 rounded-full animate-pulse"></div>
+                    </div>
+                </div>
+                <div class="mt-3 flex justify-between text-sm text-gray-600">
+                    <span class="flex items-center"><span class="text-blue-500 mr-1">🧮</span>Math</span>
+                    <span class="flex items-center"><span class="text-green-500 mr-1">🔬</span>Science</span>
+                    <span class="flex items-center"><span class="text-purple-500 mr-1">📚</span>Language</span>
+                    <span class="flex items-center"><span class="text-red-500 mr-1">🧠</span>Thinking</span>
+                    <span class="flex items-center"><span class="text-yellow-500 mr-1">🎨</span>Creative</span>
+                </div>
+                
+                <!-- Motivational Messages -->
+                <div id="motivationalMessage" class="mt-4 text-center text-sm text-indigo-600 font-medium" style="display: none;"></div>
+            </div>
             
-            <!-- Quiz questions will be dynamically inserted here -->
-            <div id="quiz-content">
-                <!-- Initial content/instructions -->
-                <div id="initial-screen" class="text-center">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Verbal Reasoning Quiz</h2>
-                    <p class="text-gray-600 mb-6">This section will test your ability to understand, analyze, and interpret written information. Click 'Start Quiz' when you are ready!</p>
-                    <button id="start-quiz-btn" class="submit-btn">Start Quiz</button>
+            <!-- Live Stats Display -->
+            <div class="grid md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-gradient-to-r from-green-400 to-green-500 text-white p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold" id="correctAnswers">0</div>
+                    <div class="text-sm opacity-90">✅ Correct</div>
+                </div>
+                <div class="bg-gradient-to-r from-yellow-400 to-yellow-500 text-white p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold" id="currentStreak">0</div>
+                    <div class="text-sm opacity-90">🔥 Streak</div>
+                </div>
+                <div class="bg-gradient-to-r from-blue-400 to-blue-500 text-white p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold" id="timeElapsed">0:00</div>
+                    <div class="text-sm opacity-90">⏱️ Time</div>
+                </div>
+                <div class="bg-gradient-to-r from-purple-400 to-purple-500 text-white p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold" id="currentLevel">1</div>
+                    <div class="text-sm opacity-90">⭐ Level</div>
                 </div>
             </div>
 
-            <!-- Score and Result Section (Initially hidden) -->
-            <div id="result-screen" class="hidden text-center">
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
-                <div class="result-box">
-                    <h3 class="text-xl font-bold text-gray-700">Your Score: <span id="final-score" class="text-purple-600">0/0</span></h3>
-                    <p id="result-message" class="mt-4 text-lg text-gray-600"></p>
+            <!-- Enhanced Question Card -->
+            <div id="questionCard" class="card rounded-xl shadow-xl p-8 mb-6 question-card">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <div class="px-3 py-1 rounded-full text-sm font-medium mb-2" style="background-color: var(--hover-bg); border: 1px solid var(--border-color); color: var(--text-primary);" id="categoryBadge">
+                            Mathematics
+                        </div>
+                        <h3 class="text-2xl font-bold" id="questionTitle" style="color: var(--text-primary);">Question Loading...</h3>
+                        <div class="flex items-center mt-2 space-x-2">
+                            <div id="difficultyIndicator" class="flex items-center space-x-1">
+                                <!-- Difficulty stars will be added dynamically -->
+                            </div>
+                            <span id="difficultyText" class="text-sm" style="color: var(--text-secondary);"></span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm" style="color: var(--text-secondary);">💰 Points Available</div>
+                        <div class="text-3xl font-bold text-yellow-600" id="questionPoints">+10</div>
+                        <div class="text-xs mt-1" id="bonusPoints" style="color: var(--text-secondary); display: none;">🎯 Streak Bonus!</div>
+                    </div>
                 </div>
-                <button id="restart-quiz-btn" class="submit-btn mt-6">Try Again</button>
+                
+                <p class="text-lg mb-6" id="questionText" style="color: var(--text-primary);">
+                    Loading question...
+                </p>
+
+                <div id="optionsContainer" class="space-y-3">
+                    <!-- Options will be dynamically generated -->
+                </div>
+
+                <div class="mt-8 flex justify-between">
+                    <button onclick="previousQuestion()" id="prevBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg font-semibold transition-colors disabled:opacity-50" disabled>
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Previous
+                    </button>
+                    <button onclick="nextQuestion()" id="nextBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors disabled:opacity-50" disabled>
+                        Next
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
             </div>
 
+            <!-- Enhanced Badges & Achievements -->
+            <div id="badgesContainer" class="card rounded-lg shadow-lg p-6">
+                <h4 class="text-lg font-semibold mb-4" style="color: var(--text-primary);">
+                    <i class="fas fa-medal mr-2 text-yellow-500"></i>
+                    Your Achievements 🏆
+                </h4>
+                <div id="badgesList" class="flex flex-wrap gap-3 mb-4">
+                    <!-- Badges will be added dynamically -->
+                </div>
+                
+                <!-- Achievement Progress -->
+                <div class="border-t pt-4" style="border-color: var(--border-color);">
+                    <h5 class="text-sm font-semibold mb-3" style="color: var(--text-secondary);">🎯 Next Achievement:</h5>
+                    <div id="nextAchievement" class="p-3 rounded-lg" style="background-color: var(--card-bg); border: 1px solid var(--border-color);">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-medium" style="color: var(--text-primary);" id="nextBadgeName">Getting Started</span>
+                            <span class="text-xs" style="color: var(--text-secondary);" id="nextBadgeProgress">0/1</span>
+                        </div>
+                        <div class="rounded-full h-2" style="background-color: var(--hover-bg);">
+                            <div id="nextBadgeBar" class="bg-gradient-to-r from-yellow-400 to-yellow-500 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden">
+            <div class="card rounded-xl shadow-xl p-8">
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h2 class="text-4xl font-bold mb-2" style="color: var(--text-primary);">Assessment Complete!</h2>
+                    <p class="text-lg" style="color: var(--text-secondary);">Here are your personalized results and recommendations</p>
+                </div>
+
+                <!-- Score Summary -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg text-center">
+                        <i class="fas fa-star text-3xl mb-2"></i>
+                        <div class="text-2xl font-bold" id="finalScore">0</div>
+                        <div class="text-sm opacity-90">Total Score</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-lg text-center">
+                        <i class="fas fa-trophy text-3xl mb-2"></i>
+                        <div class="text-2xl font-bold" id="finalBadges">0</div>
+                        <div class="text-sm opacity-90">Badges Earned</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-lg text-center">
+                        <i class="fas fa-percentage text-3xl mb-2"></i>
+                        <div class="text-2xl font-bold" id="finalPercentage">0%</div>
+                        <div class="text-sm opacity-90">Overall Performance</div>
+                    </div>
+                </div>
+
+                <!-- Skill Breakdown -->
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">Your Skill Profile</h3>
+                    <div id="skillBreakdown" class="space-y-4">
+                        <!-- Skill bars will be generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">Personalized Recommendations</h3>
+                    <div id="recommendationsContainer" class="space-y-4">
+                        <!-- Recommendations will be generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button onclick="downloadResults()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+                        <i class="fas fa-download mr-2"></i>
+                        Download Results
+                    </button>
+                    <button onclick="shareResults()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+                        <i class="fas fa-share mr-2"></i>
+                        Share Results
+                    </button>
+                    <button onclick="retakeAssessment()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+                        <i class="fas fa-redo mr-2"></i>
+                        Retake Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+        </main>
     </div>
 
+    <!-- Share Modal -->
+    <div id="shareModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="card rounded-xl p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold mb-4" style="color: var(--text-primary);">Share Your Results</h3>
+            <p class="mb-6" style="color: var(--text-secondary);">Share your assessment results with friends, family, or potential employers!</p>
+            
+            <div class="space-y-3">
+                <button onclick="shareToSocial('twitter')" class="w-full bg-blue-400 hover:bg-blue-500 text-white py-3 rounded-lg transition-colors">
+                    <i class="fab fa-twitter mr-2"></i>
+                    Share on Twitter
+                </button>
+                <button onclick="shareToSocial('facebook')" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition-colors">
+                    <i class="fab fa-facebook mr-2"></i>
+                    Share on Facebook
+                </button>
+                <button onclick="shareToSocial('linkedin')" class="w-full bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-lg transition-colors">
+                    <i class="fab fa-linkedin mr-2"></i>
+                    Share on LinkedIn
+                </button>
+                <button onclick="copyShareLink()" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg transition-colors">
+                    <i class="fas fa-link mr-2"></i>
+                    Copy Share Link
+                </button>
+            </div>
+            
+            <button onclick="closeShareModal()" class="w-full mt-4 bg-gray-300 hover:bg-gray-400 text-gray-700 py-3 rounded-lg transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/skill_assessment.js') }}"></script>
     <script>
-        // Quiz Data - Questions, options, and correct answers
-        const quizData = {
-            verbal: [
-                {
-                    question: "Choose the word that is most similar in meaning to 'VEX'.",
-                    options: ["Confuse", "Annoy", "Soothe", "Amuse"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "Find the antonym for 'PLIABLE'.",
-                    options: ["Flexible", "Rigid", "Ductile", "Malleable"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "Read the sentence and find the error: 'He have gone to the store yesterday.'",
-                    options: ["He", "have gone", "to the store", "yesterday"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "Which of the following is a synonym for 'Ephemeral'?",
-                    options: ["Permanent", "Fleeting", "Eternal", "Constant"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "Identify the odd one out: 'Hammer, Screwdriver, Wrench, Nail'.",
-                    options: ["Hammer", "Screwdriver", "Wrench", "Nail"],
-                    correctAnswer: 3
-                }
-            ],
-            quantitative: [
-                {
-                    question: "If a train travels at 60 km/h, how long will it take to travel 240 km?",
-                    options: ["2 hours", "3 hours", "4 hours", "5 hours"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "What is 15% of 200?",
-                    options: ["15", "20", "30", "40"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "A box contains 5 red balls and 3 blue balls. What is the probability of picking a red ball?",
-                    options: ["3/8", "5/8", "1/2", "1/4"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "If x + 5 = 12, what is the value of x?",
-                    options: ["5", "7", "12", "17"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "The area of a square is 64 cm². What is the length of its side?",
-                    options: ["6 cm", "8 cm", "10 cm", "12 cm"],
-                    correctAnswer: 1
-                }
-            ],
-            programming: [
-                {
-                    question: "What is the output of `console.log(2 + '2')` in JavaScript?",
-                    options: ["4", "22", "NaN", "Error"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "Which keyword is used to define a function in Python?",
-                    options: ["function", "def", "func", "define"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "What does HTML stand for?",
-                    options: ["HyperText Markup Language", "Hyperlink and Text Markup Language", "Home Tool Markup Language", "Hyper Tool Multi Language"],
-                    correctAnswer: 0
-                },
-                {
-                    question: "Which of the following is not a primitive data type in Java?",
-                    options: ["int", "boolean", "String", "char"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "What is the purpose of a 'for' loop?",
-                    options: ["To execute code once", "To execute code only if a condition is true", "To execute a block of code a specified number of times", "To execute code indefinitely"],
-                    correctAnswer: 2
-                }
-            ],
-            analytical: [
-                {
-                    question: "If a = 5, b = 10, and c = 15, what is the value of (a + b) * c?",
-                    options: ["25", "75", "150", "225"],
-                    correctAnswer: 3
-                },
-                {
-                    question: "Find the missing number in the sequence: 2, 5, 9, 14, ?",
-                    options: ["18", "20", "22", "25"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "A is the father of B. C is the son of A. D is the brother of B. E is the mother of D. What is the relationship between E and C?",
-                    options: ["Mother", "Sister", "Wife", "Aunt"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "If 'CAB' is coded as 'X' and 'DEAF' is coded as 'B', what is 'EAT' coded as?",
-                    options: ["A", "B", "C", "D"],
-                    correctAnswer: 0
-                },
-                {
-                    question: "Complete the statement: 'As a bird is to a nest, so is a dog to a ____.'",
-                    options: ["House", "Kennel", "Leash", "Bone"],
-                    correctAnswer: 1
-                }
-            ],
-            creative: [
-                {
-                    question: "A paperclip can be used for its intended purpose. What is the most unconventional use for it?",
-                    options: ["Holding papers together", "A zipper pull", "Unlocking a door", "A tiny slingshot"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "What is a creative name for a coffee shop?",
-                    options: ["The Daily Grind", "Espresso Yourself", "Coffee Central", "Morning Brew"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "If you could invent a new color, what would you name it?",
-                    options: ["Red-blue", "Pebble", "Blurgle", "Sky-green"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "A simple line. How many different objects can you draw with just one line?",
-                    options: ["One", "Five", "Ten", "Unlimited"],
-                    correctAnswer: 3
-                },
-                {
-                    question: "What is a new and innovative way to learn a new language?",
-                    options: ["Flashcards", "A tutor", "A virtual reality app", "Duolingo"],
-                    correctAnswer: 2
-                }
-            ],
-            communication: [
-                {
-                    question: "What is the most effective way to start a presentation?",
-                    options: ["Jumping straight into the data", "Telling a personal story", "Asking a rhetorical question", "Stating your name and topic"],
-                    correctAnswer: 1
-                },
-                {
-                    question: "In a professional email, what is the best way to sign off?",
-                    options: ["Best regards,", "Cheers,", "Later,", "See you soon,"],
-                    correctAnswer: 0
-                },
-                {
-                    question: "Which of the following is an example of non-verbal communication?",
-                    options: ["Speaking loudly", "Writing a letter", "Maintaining eye contact", "Sending a text message"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "What is the key to active listening?",
-                    options: ["Planning your response", "Interrupting with your thoughts", "Focusing on the speaker and their message", "Nodding occasionally"],
-                    correctAnswer: 2
-                },
-                {
-                    question: "If you disagree with a colleague, what is the most appropriate way to express your opinion?",
-                    options: ["Publicly announce your disagreement", "Keep your opinion to yourself", "Politely state your perspective and provide a different solution", "Tell your manager"],
-                    correctAnswer: 2
-                }
-            ]
-        };
-
-        // DOM elements
-        const categorySelection = document.getElementById('category-selection');
-        const quizContent = document.getElementById('quiz-content');
-        const resultScreen = document.getElementById('result-screen');
-        const finalScoreSpan = document.getElementById('final-score');
-        const resultMessageP = document.getElementById('result-message');
-        const startQuizBtn = document.getElementById('start-quiz-btn');
-        const restartQuizBtn = document.getElementById('restart-quiz-btn');
-
-        // Quiz state variables
-        let currentCategory = 'verbal';
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let selectedOption = -1;
-        let quizInProgress = false;
-
-        // Function to render the questions for the current category
-        function renderQuestion() {
-            // Hide result screen and ensure quiz content is visible
-            resultScreen.classList.add('hidden');
-            quizContent.classList.remove('hidden');
-
-            const questions = quizData[currentCategory];
-            const currentQuestion = questions[currentQuestionIndex];
-            
-            // Generate the HTML for the current question
-            let questionHtml = `
-                <div class="mb-6">
-                    <p class="text-sm text-gray-500 mb-2">Question ${currentQuestionIndex + 1} of ${questions.length}</p>
-                    <h2 class="text-xl font-bold text-gray-800">${currentQuestion.question}</h2>
-                </div>
-                <div id="options-container" class="space-y-3">
-            `;
-            currentQuestion.options.forEach((option, index) => {
-                questionHtml += `
-                    <div class="option-item" data-index="${index}">
-                        <p class="flex-grow">${String.fromCharCode(65 + index)}. ${option}</p>
-                    </div>
-                `;
-            });
-            questionHtml += `
-                </div>
-                <div class="mt-8 text-center">
-                    <button id="submit-answer-btn" class="submit-btn" disabled>Next Question</button>
-                </div>
-            `;
-            quizContent.innerHTML = questionHtml;
-            selectedOption = -1; // Reset selected option
-            quizInProgress = true;
-
-            // Add event listeners to the new options
-            const optionsContainer = document.getElementById('options-container');
-            const submitBtn = document.getElementById('submit-answer-btn');
-
-            optionsContainer.addEventListener('click', (e) => {
-                const optionItem = e.target.closest('.option-item');
-                if (optionItem) {
-                    // Remove 'selected' class from all options
-                    document.querySelectorAll('.option-item').forEach(item => item.classList.remove('selected'));
-                    // Add 'selected' class to the clicked option
-                    optionItem.classList.add('selected');
-                    selectedOption = parseInt(optionItem.dataset.index);
-                    submitBtn.disabled = false; // Enable the submit button
-                }
-            });
-
-            // Add event listener for the submit button
-            submitBtn.addEventListener('click', () => {
-                if (selectedOption !== -1) {
-                    checkAnswer();
-                }
-            });
-        }
-
-        // Function to check the user's answer and move to the next question
-        function checkAnswer() {
-            const questions = quizData[currentCategory];
-            const currentQuestion = questions[currentQuestionIndex];
-            const optionsContainer = document.getElementById('options-container');
-            const submitBtn = document.getElementById('submit-answer-btn');
-            
-            // Disable further clicks on options
-            optionsContainer.style.pointerEvents = 'none';
-
-            // Mark the correct and incorrect answers
-            const optionItems = document.querySelectorAll('.option-item');
-            optionItems.forEach((item, index) => {
-                if (index === currentQuestion.correctAnswer) {
-                    item.classList.add('correct');
-                } else if (index === selectedOption) {
-                    item.classList.add('incorrect');
-                }
-                item.classList.remove('selected');
-            });
-
-            // Update score if correct
-            if (selectedOption === currentQuestion.correctAnswer) {
-                score++;
-            }
-
-            // Prepare for the next question or result screen
-            currentQuestionIndex++;
-            submitBtn.textContent = currentQuestionIndex < questions.length ? 'Next Question' : 'View Results';
-            submitBtn.onclick = () => {
-                if (currentQuestionIndex < questions.length) {
-                    renderQuestion();
-                } else {
-                    displayResult();
-                }
-            };
-        }
-
-        // Function to display the final result screen
-        function displayResult() {
-            quizContent.classList.add('hidden');
-            resultScreen.classList.remove('hidden');
-
-            const questions = quizData[currentCategory];
-            finalScoreSpan.textContent = `${score}/${questions.length}`;
-            let message = '';
-
-            // Generate a message based on the score
-            const percentage = (score / questions.length) * 100;
-            if (percentage >= 80) {
-                message = 'Great job! Your skills in this area are excellent.';
-            } else if (percentage >= 50) {
-                message = 'Good effort! You have a solid foundation, but there is room for improvement.';
-            } else {
-                message = 'Keep practicing! Reviewing the basics will help you improve your score.';
-            }
-            resultMessageP.textContent = message;
-        }
-
-        // Function to start a new quiz
-        function startQuiz() {
-            score = 0;
-            currentQuestionIndex = 0;
-            renderQuestion();
-        }
-
-        // Event listener for category tabs
-        categorySelection.addEventListener('click', (e) => {
-            const btn = e.target.closest('.btn-category');
-            if (btn) {
-                // Update active class
-                document.querySelectorAll('.btn-category').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                
-                // Update quiz category and reset state
-                currentCategory = btn.dataset.category;
-                score = 0;
-                currentQuestionIndex = 0;
-                quizInProgress = false;
-
-                // Show initial screen with new title and description
-                let title = '';
-                let description = '';
-                switch (currentCategory) {
-    case 'verbal':
-        title = 'Verbal Reasoning Quiz';
-        description = "This section will test your ability to understand, analyze, and interpret written information. Click 'Start Quiz' when you are ready!";
-        break;
-    case 'quantitative':
-        title = 'Quantitative Aptitude Quiz';
-        description = "This section will assess your numerical and mathematical skills, including problem-solving and logical reasoning. Click 'Start Quiz' when you are ready!";
-        break;
-    case 'programming':
-        title = 'Programming Quiz';
-        description = "This section evaluates your basic programming concepts, logic, and syntax knowledge. Click 'Start Quiz' when you are ready!";
-        break;
-    case 'analytical':
-        title = 'Analytical Skills Quiz';
-        description = "This quiz assesses your ability to think logically and solve complex problems. Click 'Start Quiz' when you are ready!";
-        break;
-    case 'creative':
-        title = 'Creative Thinking Quiz';
-        description = "This quiz challenges you to think innovatively and come up with unique solutions. Click 'Start Quiz' when you are ready!";
-        break;
-    case 'communication':
-        title = 'Communication Skills Quiz';
-        description = "This section evaluates your ability to express yourself clearly and effectively. Click 'Start Quiz' when you are ready!";
-        break;
-}
-
-                quizContent.innerHTML = `
-                    <div id="initial-screen" class="text-center">
-                        <h2 class="text-2xl font-bold text-gray-800 mb-4">${title}</h2>
-                        <p class="text-gray-600 mb-6">${description}</p>
-                        <button id="start-quiz-btn" class="submit-btn">Start Quiz</button>
-                    </div>
-                `;
-                
-                document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+        // Initialize theme manager
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.unifiedThemeManager) {
+                window.unifiedThemeManager.applyTheme(window.unifiedThemeManager.currentTheme);
             }
         });
-
-        // Event listeners for quiz control buttons
-        startQuizBtn.addEventListener('click', startQuiz);
-        restartQuizBtn.addEventListener('click', () => {
-            // Revert to initial state
-            quizInProgress = false;
-            quizContent.classList.remove('hidden');
-            resultScreen.classList.add('hidden');
-            // Re-render the initial screen for the current category
-            categorySelection.querySelector(`.btn-category[data-category="${currentCategory}"]`).click();
-        });
-
     </script>
 </body>
 </html>

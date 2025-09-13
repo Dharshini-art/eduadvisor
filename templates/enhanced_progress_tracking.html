@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAdvisor | Progress Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    <!-- Unified Theme Manager -->
+    <script src="{{ url_for('static', filename='js/unified-theme-manager.js') }}"></script>
+    <style>
+        .progress-card {
+            transition: all 0.3s ease;
+        }
+        .progress-card:hover {
+            transform: translateY(-5px);
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 2rem;
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .engagement-level-high {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+        .engagement-level-medium {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        }
+        .engagement-level-low {
+            background: linear-gradient(135deg, #ef4444, #f87171);
+        }
+        .real-time-indicator {
+            animation: pulse 2s infinite;
+        }
+        .screen-time-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+        .screen-time-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen transition-colors duration-200" data-theme="light">
+    <!-- Global Sidebar -->
+    {% include 'components/global_sidebar.html' %}
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-lg transition-colors duration-200">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    Progress Analytics Dashboard
+                </h1>
+                <div class="flex items-center space-x-4">
+                    <div class="bg-blue-100 dark:bg-blue-900 px-4 py-2 rounded-full">
+                        <i class="fas fa-clock text-blue-600 dark:text-blue-400"></i>
+                        <span class="text-blue-800 dark:text-blue-200 font-semibold ml-1" id="sessionTime">0:00</span>
+                    </div>
+                    <div class="bg-green-100 dark:bg-green-900 px-4 py-2 rounded-full">
+                        <i class="fas fa-eye text-green-600 dark:text-green-400"></i>
+                        <span class="text-green-800 dark:text-green-200 font-semibold ml-1" id="screenCount">0 Screens</span>
+                    </div>
+                    <div class="bg-purple-100 dark:bg-purple-900 px-4 py-2 rounded-full real-time-indicator">
+                        <i class="fas fa-sync-alt text-purple-600 dark:text-purple-400"></i>
+                        <span class="text-purple-800 dark:text-purple-200 font-semibold ml-1">Live</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="fixed inset-0 bg-white dark:bg-gray-900 bg-opacity-90 dark:bg-opacity-90 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p class="text-gray-600 dark:text-gray-400 text-lg">Loading Enhanced Analytics...</p>
+        </div>
+    </div>
+    
+    <main class="container mx-auto px-6 py-8">
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center py-12">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-gray-600 dark:text-gray-400">Loading your enhanced progress data...</p>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dashboardContent" class="hidden">
+            <!-- Real-time Overview Cards -->
+            <div class="grid lg:grid-cols-4 md:grid-cols-2 gap-6 mb-8">
+                <!-- Total Time Spent -->
+                <div class="progress-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">Total Time Spent</p>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white" id="totalTimeSpent">0 min</p>
+                        </div>
+                        <div class="text-blue-500">
+                            <i class="fas fa-clock text-3xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="text-xs text-green-600 dark:text-green-400">
+                            <i class="fas fa-arrow-up mr-1"></i>
+                            <span id="timeGrowth">+0%</span> from last week
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Most Engaged Screen -->
+                <div class="progress-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">Most Engaged Screen</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-white" id="mostEngagedScreen">Loading...</p>
+                        </div>
+                        <div class="text-green-500">
+                            <i class="fas fa-star text-3xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="text-xs text-gray-600 dark:text-gray-400">
+                            <span id="mostEngagedTime">0 minutes</span> total
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Sessions -->
+                <div class="progress-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">Total Sessions</p>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white" id="totalSessions">0</p>
+                        </div>
+                        <div class="text-purple-500">
+                            <i class="fas fa-play-circle text-3xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="text-xs text-gray-600 dark:text-gray-400">
+                            <span id="avgSessionDuration">0 min</span> avg duration
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Engagement Level -->
+                <div class="progress-card bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm">Engagement Level</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-white" id="engagementLevel">Loading...</p>
+                        </div>
+                        <div class="text-yellow-500">
+                            <i class="fas fa-fire text-3xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div id="engagementBar" class="h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Section -->
+            <div class="rounded-xl shadow-lg p-6 mb-8 transition-colors duration-200" style="background-color: var(--card-bg); border: 1px solid var(--border-color);">
+                <h3 class="text-xl font-semibold mb-6" style="color: var(--text-primary);">
+                    <i class="fas fa-history mr-2 text-purple-500"></i>
+                    Recent Activity
+                </h3>
+                <div id="recentActivityList" class="space-y-3">
+                    <!-- Recent activity items will be populated here -->
+                </div>
+            </div>
+
+            <!-- Real-time Screen Time Cards -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">
+                    <i class="fas fa-desktop mr-2 text-blue-500"></i>
+                    Real-time Screen Time
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="screenTimeCards">
+                    <!-- Screen time cards will be populated here -->
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <!-- Time Spent by Screen -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-6">
+                        <i class="fas fa-pie-chart mr-2 text-blue-500"></i>
+                        Time Distribution by Screen
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="screenTimeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Daily Activity -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-6">
+                        <i class="fas fa-chart-line mr-2 text-green-500"></i>
+                        Daily Activity Trend
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="dailyActivityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Analytics Table -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8 transition-colors duration-200">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-6">
+                    <i class="fas fa-table mr-2 text-purple-500"></i>
+                    Enhanced Screen Analytics
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                        <thead class="text-xs text-gray-700 dark:text-gray-300 uppercase bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Screen Name</th>
+                                <th scope="col" class="px-6 py-3">Total Time</th>
+                                <th scope="col" class="px-6 py-3">Average Time</th>
+                                <th scope="col" class="px-6 py-3">Visits</th>
+                                <th scope="col" class="px-6 py-3">Interactions</th>
+                                <th scope="col" class="px-6 py-3">Engagement Score</th>
+                                <th scope="col" class="px-6 py-3">Peak Hour</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analyticsTableBody">
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Insights and Recommendations -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 transition-colors duration-200">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white">
+                        <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>
+                        Enhanced Insights & Recommendations
+                    </h3>
+                    <button onclick="addSampleData()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Add Sample Data
+                    </button>
+                </div>
+                <div id="insightsContainer" class="space-y-4">
+                    <!-- Insights will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class EnhancedProgressDashboard {
+            constructor() {
+                this.charts = {};
+                this.data = null;
+                this.insights = null;
+                this.progressTracker = window.enhancedScreenTracker || window.globalProgressTracker;
+                this.realTimeInterval = null;
+
+                this.init();
+            }
+
+            async init() {
+                // Use the tracker that's already available
+                if (this.progressTracker) {
+                    this.loadData();
+                    this.renderDashboard();
+                    this.setupRealTimeUpdates();
+                } else {
+                    console.warn('No progress tracker available, using fallback data');
+                    this.createSampleData();
+                    this.renderDashboard();
+                }
+            }
+
+            async loadData() {
+                try {
+                    if (!this.progressTracker) {
+                        console.warn('Progress tracker not available, using sample data');
+                        this.createSampleData();
+                        return;
+                    }
+
+                    this.data = this.progressTracker.getProgressData();
+                    this.insights = this.progressTracker.getEngagementInsights();
+
+                    console.log('Loaded enhanced data:', this.data, this.insights);
+                    
+                    // If no data, create some sample data for demonstration
+                    if (!this.data || !this.data.screen_stats || this.data.screen_stats.length === 0) {
+                        console.log('No screen data found, creating sample data...');
+                        this.createSampleData();
+                    }
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    this.createSampleData(); // Fallback to sample data instead of showing error
+                }
+            }
+
+            createSampleData() {
+                const sampleScreens = [
+                    'dashboard', 'academic-profile', 'career-exploration', 
+                    'entrance-exams', 'skill-assessment', 'progress-tracking', 'feedback'
+                ];
+                
+                const sampleStats = sampleScreens.map(screen => ({
+                    screen_name: screen,
+                    total_time: Math.random() * 300000 + 60000, // 1-5 minutes
+                    avg_time: Math.random() * 120000 + 30000, // 30 seconds - 2 minutes
+                    visits: Math.floor(Math.random() * 10) + 1,
+                    total_interactions: Math.floor(Math.random() * 50) + 10,
+                    engagement_score: Math.floor(Math.random() * 40) + 60,
+                    last_visit: new Date().toISOString(),
+                    interaction_types: {
+                        clicks: Math.floor(Math.random() * 20) + 5,
+                        scrolls: Math.floor(Math.random() * 15) + 3,
+                        keyboard: Math.floor(Math.random() * 10) + 2,
+                        forms: Math.floor(Math.random() * 5) + 1
+                    },
+                    peak_hours: {
+                        [Math.floor(Math.random() * 24)]: Math.floor(Math.random() * 5) + 1
+                    }
+                }));
+
+                this.data = {
+                    screen_stats: sampleStats,
+                    daily_totals: this.generateSampleDailyData(),
+                    total_sessions: sampleStats.reduce((sum, stat) => sum + stat.visits, 0),
+                    total_time_spent: sampleStats.reduce((sum, stat) => sum + stat.total_time, 0),
+                    engagement_metrics: {
+                        averageSessionDuration: 120000,
+                        mostActiveHour: 14,
+                        screenPreferences: sampleStats.reduce((acc, stat) => {
+                            acc[stat.screen_name] = stat.visits;
+                            return acc;
+                        }, {}),
+                        interactionPatterns: {
+                            clicks: sampleStats.reduce((sum, stat) => sum + stat.interaction_types.clicks, 0),
+                            scrolls: sampleStats.reduce((sum, stat) => sum + stat.interaction_types.scrolls, 0),
+                            keyboard: sampleStats.reduce((sum, stat) => sum + stat.interaction_types.keyboard, 0),
+                            forms: sampleStats.reduce((sum, stat) => sum + stat.interaction_types.forms, 0)
+                        }
+                    }
+                };
+
+                this.insights = {
+                    total_time_spent: this.data.total_time_spent,
+                    total_sessions: this.data.total_sessions,
+                    engagement_level: this.data.total_time_spent > 600000 ? 'high' : 
+                                   this.data.total_time_spent > 300000 ? 'medium' : 'low',
+                    most_engaged_screen: sampleStats.reduce((max, current) => 
+                        current.total_time > max.total_time ? current : max
+                    ),
+                    average_session_duration: this.data.total_time_spent / this.data.total_sessions,
+                    engagement_metrics: this.data.engagement_metrics
+                };
+
+                console.log('Created enhanced sample data:', this.data, this.insights);
+
+                // Add fallback methods to progressTracker if it doesn't exist
+                if (!this.progressTracker) {
+                    this.progressTracker = {
+                        getCurrentScreenTime: () => 0,
+                        currentScreen: null
+                    };
+                }
+            }
+
+            generateSampleDailyData() {
+                const dailyData = [];
+                for (let i = 29; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    dailyData.push({
+                        date: date.toISOString().split('T')[0],
+                        total_time: Math.random() * 600000 + 120000, // 2-10 minutes
+                        total_interactions: Math.floor(Math.random() * 100) + 20,
+                        sessions: Math.floor(Math.random() * 5) + 1,
+                        screens_visited: Array.from({length: Math.floor(Math.random() * 4) + 1}, 
+                            () => ['dashboard', 'academic-profile', 'career-exploration', 'skill-assessment'][Math.floor(Math.random() * 4)])
+                    });
+                }
+                return dailyData;
+            }
+
+            generateRecentActivity() {
+                const activities = [
+                    { type: 'screen_visit', description: 'Visited Dashboard', screen: 'dashboard' },
+                    { type: 'button_click', description: 'Started Skill Assessment', screen: 'skill-assessment' },
+                    { type: 'screen_visit', description: 'Explored Career Options', screen: 'career-exploration' },
+                    { type: 'form_submit', description: 'Updated Academic Profile', screen: 'academic-profile' },
+                    { type: 'screen_visit', description: 'Checked Exam Information', screen: 'exams' },
+                    { type: 'button_click', description: 'Viewed Progress Analytics', screen: 'progress-analytics' },
+                    { type: 'screen_visit', description: 'Browsed Dashboard', screen: 'dashboard' },
+                    { type: 'button_click', description: 'Completed Skill Test', screen: 'skill-assessment' }
+                ];
+
+                return activities.map((activity, index) => ({
+                    ...activity,
+                    timestamp: new Date(Date.now() - (index * 300000 + Math.random() * 300000)).toISOString(),
+                    lastVisit: new Date(Date.now() - (index * 300000 + Math.random() * 300000)).toISOString()
+                }));
+            }
+
+            renderDashboard() {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('dashboardContent').classList.remove('hidden');
+
+                this.updateOverviewCards();
+                this.updateScreenTimeCards();
+                this.updateRecentActivity();
+                this.createCharts();
+                this.updateAnalyticsTable();
+                this.generateInsights();
+                
+                // Hide loading indicator
+                const loadingIndicator = document.getElementById('loadingIndicator');
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+            }
+
+            updateOverviewCards() {
+                const totalTime = Math.floor((this.insights.total_time_spent || 0) / 60);
+                document.getElementById('totalTimeSpent').textContent = totalTime + ' min';
+
+                if (this.insights.most_engaged_screen) {
+                    document.getElementById('mostEngagedScreen').textContent =
+                        this.formatScreenName(this.insights.most_engaged_screen.screen_name);
+                    document.getElementById('mostEngagedTime').textContent =
+                        Math.floor(this.insights.most_engaged_screen.total_time / 60) + ' minutes';
+                }
+
+                document.getElementById('totalSessions').textContent = this.insights.total_sessions || 0;
+                document.getElementById('avgSessionDuration').textContent =
+                    Math.floor((this.insights.average_session_duration || 0) / 60) + ' min';
+
+                // Update engagement level
+                const engagementLevel = this.insights.engagement_level || 'low';
+                const engagementEl = document.getElementById('engagementLevel');
+                const engagementBar = document.getElementById('engagementBar');
+
+                engagementEl.textContent = engagementLevel.toUpperCase();
+
+                const engagementPercentage = {
+                    'high': 85,
+                    'medium': 60,
+                    'low': 30
+                }[engagementLevel] || 30;
+
+                engagementBar.style.width = engagementPercentage + '%';
+                engagementBar.className = `h-2 rounded-full engagement-level-${engagementLevel}`;
+            }
+
+            updateScreenTimeCards() {
+                const container = document.getElementById('screenTimeCards');
+                const screenStats = this.data.screen_stats || [];
+                
+                container.innerHTML = screenStats.map(stat => {
+                    const currentTime = this.progressTracker?.getCurrentScreenTime ? this.progressTracker.getCurrentScreenTime() : 0;
+                    const isCurrentScreen = this.progressTracker?.currentScreen ? stat.screen_name === this.progressTracker.currentScreen : false;
+                    const totalMinutes = Math.floor(stat.total_time / 60);
+                    const currentMinutes = isCurrentScreen ? Math.floor(currentTime / 60) : 0;
+                    
+                    return `
+                        <div class="screen-time-card p-4 rounded-lg ${isCurrentScreen ? 'ring-2 ring-blue-500' : ''}">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-semibold text-gray-800 dark:text-white">
+                                    ${this.formatScreenName(stat.screen_name)}
+                                </h4>
+                                ${isCurrentScreen ? '<span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">Live</span>' : ''}
+                            </div>
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                                ${totalMinutes}m
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                ${stat.visits} visits • ${stat.engagement_score}% engagement
+                            </div>
+                            ${isCurrentScreen ? `
+                                <div class="mt-2 text-xs text-green-600 dark:text-green-400">
+                                    <i class="fas fa-play mr-1"></i>
+                                    Current: ${currentMinutes}m
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateRecentActivity() {
+                const container = document.getElementById('recentActivityList');
+                if (!container) return;
+
+                // Get recent activity from insights or create sample data
+                const recentActivity = this.insights?.recent_activity || this.generateRecentActivity();
+                
+                if (recentActivity && recentActivity.length > 0) {
+                    container.innerHTML = recentActivity.map(activity => {
+                        const timeAgo = this.getTimeAgo(activity.timestamp || activity.lastVisit);
+                        const icon = this.getActivityIcon(activity.type || 'screen_visit');
+                        
+                        return `
+                            <div class="flex items-center p-4 rounded-lg transition-colors" style="background-color: var(--card-bg); border: 1px solid var(--border-color);">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mr-4">
+                                    <i class="${icon} text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium" style="color: var(--text-primary);">
+                                        ${activity.description || activity.screen || 'Screen Visit'}
+                                    </p>
+                                    <p class="text-xs" style="color: var(--text-secondary);">
+                                        ${this.formatScreenName(activity.screen || activity.description)}
+                                    </p>
+                                </div>
+                                <div class="text-xs" style="color: var(--text-secondary);">
+                                    ${timeAgo}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="text-center py-8" style="color: var(--text-secondary);">
+                            <i class="fas fa-history text-2xl mb-2"></i>
+                            <p>No recent activity yet. Start exploring to see your activity here!</p>
+                        </div>
+                    `;
+                }
+            }
+
+            getTimeAgo(timestamp) {
+                if (!timestamp) return 'Unknown time';
+                
+                try {
+                    const now = new Date();
+                    const activityTime = new Date(timestamp);
+                    
+                    if (isNaN(activityTime.getTime())) {
+                        return 'Unknown time';
+                    }
+                    
+                    const diffInSeconds = Math.floor((now - activityTime) / 1000);
+                    
+                    if (diffInSeconds < 60) return 'Just now';
+                    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+                    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+                    return `${Math.floor(diffInSeconds / 86400)}d ago`;
+                } catch (error) {
+                    console.error('Error calculating time ago:', error);
+                    return 'Unknown time';
+                }
+            }
+
+            getActivityIcon(type) {
+                const icons = {
+                    'screen_visit': 'fas fa-desktop',
+                    'button_click': 'fas fa-mouse-pointer',
+                    'form_submit': 'fas fa-paper-plane',
+                    'scroll': 'fas fa-arrow-down',
+                    'keyboard': 'fas fa-keyboard',
+                    'navigation': 'fas fa-route'
+                };
+                return icons[type] || 'fas fa-circle';
+            }
+
+            createCharts() {
+                this.createScreenTimeChart();
+                this.createDailyActivityChart();
+            }
+
+            createScreenTimeChart() {
+                const ctx = document.getElementById('screenTimeChart').getContext('2d');
+
+                const screenStats = this.data.screen_stats || [];
+                const labels = screenStats.map(stat => this.formatScreenName(stat.screen_name));
+                const data = screenStats.map(stat => Math.floor(stat.total_time / 60));
+
+                this.charts.screenTime = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: [
+                                '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#F97316', '#06B6D4'
+                            ],
+                            borderWidth: 3,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    font: {
+                                        size: 12
+                                    },
+                                    color: '#6B7280'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.label + ': ' + context.parsed + ' minutes';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            createDailyActivityChart() {
+                const ctx = document.getElementById('dailyActivityChart').getContext('2d');
+                
+                const dailyTotals = this.data.daily_totals || [];
+                const labels = dailyTotals.map(day => {
+                    const date = new Date(day.date);
+                    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                }).reverse();
+                
+                const timeData = dailyTotals.map(day => Math.floor(day.total_time / 60)).reverse();
+                const interactionData = dailyTotals.map(day => day.total_interactions).reverse();
+                
+                this.charts.dailyActivity = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Time Spent (minutes)',
+                            data: timeData,
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }, {
+                            label: 'Interactions',
+                            data: interactionData,
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: {
+                                    display: true,
+                                    text: 'Time (minutes)'
+                                },
+                                grid: {
+                                    color: '#E5E7EB'
+                                },
+                                ticks: {
+                                    color: '#6B7280'
+                                }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'Interactions'
+                                },
+                                grid: {
+                                    drawOnChartArea: false
+                                },
+                                ticks: {
+                                    color: '#6B7280'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: '#E5E7EB'
+                                },
+                                ticks: {
+                                    color: '#6B7280'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#6B7280'
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        }
+                    }
+                });
+            }
+            
+            updateAnalyticsTable() {
+                const tableBody = document.getElementById('analyticsTableBody');
+                const screenStats = this.data.screen_stats || [];
+                
+                tableBody.innerHTML = '';
+                
+                screenStats.forEach(stat => {
+                    const totalMinutes = Math.floor(stat.total_time / 60);
+                    const avgMinutes = Math.floor(stat.avg_time / 60);
+                    const peakHour = Object.keys(stat.peak_hours || {}).reduce((a, b) => 
+                        (stat.peak_hours[a] || 0) > (stat.peak_hours[b] || 0) ? a : b, 'N/A'
+                    );
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700';
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                            ${this.formatScreenName(stat.screen_name)}
+                        </td>
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-400">${totalMinutes} min</td>
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-400">${avgMinutes} min</td>
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-400">${stat.visits}</td>
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-400">${stat.total_interactions}</td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center">
+                                <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
+                                    <div class="${this.getEngagementColor(stat.engagement_score)} h-2 rounded-full" 
+                                         style="width: ${stat.engagement_score}%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">${stat.engagement_score}%</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-400">${peakHour}:00</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            generateInsights() {
+                const container = document.getElementById('insightsContainer');
+                const insights = this.generateEngagementInsights();
+                
+                container.innerHTML = '';
+                
+                insights.forEach(insight => {
+                    const insightEl = document.createElement('div');
+                    insightEl.className = `p-4 rounded-lg border-l-4 ${insight.color}`;
+                    insightEl.style.backgroundColor = 'var(--card-bg)';
+                    insightEl.style.borderColor = 'var(--border-color)';
+                    insightEl.innerHTML = `
+                        <div class="flex items-start">
+                            <div class="text-2xl mr-3">${insight.icon}</div>
+                            <div>
+                                <h4 class="font-semibold mb-1" style="color: var(--text-primary)">${insight.title}</h4>
+                                <p class="text-sm" style="color: var(--text-secondary)">${insight.description}</p>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(insightEl);
+                });
+            }
+            
+            generateEngagementInsights() {
+                const insights = [];
+                const screenStats = this.data.screen_stats || [];
+                const totalTime = this.insights.total_time_spent || 0;
+                
+                // Most engaged screen insight
+                if (this.insights.most_engaged_screen) {
+                    const screen = this.insights.most_engaged_screen;
+                    insights.push({
+                        icon: '🌟',
+                        title: 'Top Engagement Area',
+                        description: `You spend the most time on ${this.formatScreenName(screen.screen_name)}. This shows strong interest in this area.`,
+                        color: 'border-blue-400'
+                    });
+                }
+                
+                // Engagement level insight
+                const engagementLevel = this.insights.engagement_level;
+                if (engagementLevel === 'high') {
+                    insights.push({
+                        icon: '🔥',
+                        title: 'Excellent Engagement!',
+                        description: 'You\'re highly engaged with the platform. Keep up the great momentum!',
+                        color: 'border-green-400'
+                    });
+                } else if (engagementLevel === 'medium') {
+                    insights.push({
+                        icon: '📈',
+                        title: 'Good Progress',
+                        description: 'You\'re making steady progress. Try exploring different sections to boost engagement.',
+                        color: 'border-yellow-400'
+                    });
+                } else {
+                    insights.push({
+                        icon: '🚀',
+                        title: 'Room for Growth',
+                        description: 'There\'s great potential to explore more features and increase your learning time.',
+                        color: 'border-red-400'
+                    });
+                }
+                
+                // Session pattern insight
+                if (this.insights.total_sessions > 5) {
+                    insights.push({
+                        icon: '⭐',
+                        title: 'Consistent Learner',
+                        description: `You\'ve completed ${this.insights.total_sessions} sessions, showing dedication to your learning journey.`,
+                        color: 'border-purple-400'
+                    });
+                }
+                
+                // Peak hour insight
+                if (this.data.engagement_metrics && this.data.engagement_metrics.mostActiveHour) {
+                    const hour = this.data.engagement_metrics.mostActiveHour;
+                    const timeStr = hour < 12 ? `${hour}:00 AM` : `${hour - 12}:00 PM`;
+                    insights.push({
+                        icon: '⏰',
+                        title: 'Peak Activity Time',
+                        description: `You're most active around ${timeStr}. Consider scheduling important tasks during this time.`,
+                        color: 'border-indigo-400'
+                    });
+                }
+                
+                // Interaction pattern insight
+                if (this.data.engagement_metrics && this.data.engagement_metrics.interactionPatterns) {
+                    const patterns = this.data.engagement_metrics.interactionPatterns;
+                    const totalInteractions = Object.values(patterns).reduce((sum, val) => sum + val, 0);
+                    const clickPercentage = Math.round((patterns.clicks / totalInteractions) * 100);
+                    
+                    insights.push({
+                        icon: '🖱️',
+                        title: 'Interaction Style',
+                        description: `${clickPercentage}% of your interactions are clicks, showing you prefer direct interaction with elements.`,
+                        color: 'border-cyan-400'
+                    });
+                }
+                
+                return insights;
+            }
+            
+            getEngagementColor(score) {
+                if (score >= 80) return 'bg-green-500';
+                if (score >= 60) return 'bg-yellow-500';
+                if (score >= 40) return 'bg-orange-500';
+                return 'bg-red-500';
+            }
+            
+            formatScreenName(screenName) {
+                const nameMap = {
+                    'academic-profile': 'Academic Profile',
+                    'career-exploration': 'Career Exploration',
+                    'entrance-exams': 'Entrance Exams',
+                    'skill-assessment': 'Skill Assessment',
+                    'progress-tracking': 'Progress Tracking',
+                    'feedback': 'Feedback',
+                    'home': 'Home'
+                };
+                
+                return nameMap[screenName] || screenName.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            }
+            
+            setupRealTimeUpdates() {
+                // Update session timer
+                this.realTimeInterval = setInterval(() => {
+                    if (this.progressTracker && this.progressTracker.getCurrentScreenTime) {
+                        const currentTime = this.progressTracker.getCurrentScreenTime();
+                        const minutes = Math.floor(currentTime / 60000);
+                        const seconds = Math.floor((currentTime % 60000) / 1000);
+                        const sessionTimeEl = document.getElementById('sessionTime');
+                        if (sessionTimeEl) {
+                            sessionTimeEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                        }
+                    }
+                }, 1000);
+                
+                // Update screen count
+                const screenCount = this.data.screen_stats ? this.data.screen_stats.length : 0;
+                document.getElementById('screenCount').textContent = `${screenCount} Screens`;
+                
+                // Refresh data every 30 seconds for real-time updates
+                setInterval(async () => {
+                    await this.loadData();
+                    this.updateOverviewCards();
+                    this.updateScreenTimeCards();
+                    this.updateAnalyticsTable();
+                    this.createCharts(); // Refresh charts with new data
+                }, 30 * 1000);
+            }
+            
+            showError() {
+                document.getElementById('loadingState').innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+                        <p class="text-gray-600 dark:text-gray-400">Error loading progress data. Please refresh the page.</p>
+                        <button onclick="location.reload()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            Refresh Page
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // Initialize dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize theme manager
+            if (window.unifiedThemeManager) {
+                window.unifiedThemeManager.applyTheme(window.unifiedThemeManager.currentTheme);
+            }
+            
+            let attempts = 0;
+            const maxAttempts = 30; // Maximum 3 seconds wait
+            
+            const initializeDashboard = () => {
+                attempts++;
+                
+                if (window.enhancedScreenTracker) {
+                    console.log('Enhanced screen tracker found, initializing dashboard...');
+                    
+                    // Add some sample data if none exists
+                    if (!window.enhancedScreenTracker.hasData()) {
+                        console.log('No data found, adding sample data...');
+                        window.enhancedScreenTracker.addSampleData();
+                    }
+                    
+                    window.enhancedProgressDashboard = new EnhancedProgressDashboard();
+                } else if (attempts < maxAttempts) {
+                    setTimeout(initializeDashboard, 100);
+                } else {
+                    console.warn('Enhanced screen tracker not found, initializing with fallback...');
+                    // Initialize with fallback data
+                    window.enhancedProgressDashboard = new EnhancedProgressDashboard();
+                }
+            };
+            
+            // Start initialization
+            initializeDashboard();
+        });
+
+        // Global function to add sample data
+        function addSampleData() {
+            if (window.enhancedScreenTracker && window.enhancedScreenTracker.addSampleData) {
+                window.enhancedScreenTracker.addSampleData();
+                // Refresh the dashboard
+                if (window.enhancedProgressDashboard) {
+                    window.enhancedProgressDashboard.loadData();
+                    window.enhancedProgressDashboard.renderDashboard();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

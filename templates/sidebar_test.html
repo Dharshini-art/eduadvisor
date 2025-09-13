@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidebar Test - EduAdvisor</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    
+    <!-- Global Theme Manager -->
+    <script src="{{ url_for('static', filename='js/global-theme-manager.js') }}"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        purple: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            400: '#a78bfa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen">
+    <!-- Include Global Sidebar -->
+    {% include 'components/global_sidebar.html' %}
+    
+    <!-- Main Content -->
+    <div class="p-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 dark:text-white mb-4">Sidebar Test Page</h1>
+                <p class="text-gray-600 dark:text-gray-300">This page tests the sidebar visibility and alignment.</p>
+            </div>
+            
+            <!-- Test Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">Sidebar Visibility</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4">The sidebar should be visible on the left side of the screen.</p>
+                    <div class="bg-green-100 dark:bg-green-900 p-3 rounded-lg">
+                        <p class="text-green-800 dark:text-green-200 text-sm">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Sidebar should be visible with dark blue gradient background
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-white">Content Alignment</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4">The main content should be properly aligned next to the sidebar.</p>
+                    <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg">
+                        <p class="text-blue-800 dark:text-blue-200 text-sm">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Content should not overlap with the sidebar
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Theme Test -->
+            <div class="card p-6 mb-8">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-white">Theme Test</h2>
+                <div class="flex space-x-4">
+                    <button onclick="testTheme('light')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+                        <i class="fas fa-sun mr-2"></i>Light Theme
+                    </button>
+                    <button onclick="testTheme('dark')" class="bg-gray-800 hover:bg-gray-900 text-white px-6 py-3 rounded-lg transition-colors">
+                        <i class="fas fa-moon mr-2"></i>Dark Theme
+                    </button>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                        Current Theme: <span id="currentTheme" class="font-semibold">Loading...</span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Sidebar Status -->
+            <div class="card p-6">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-white">Sidebar Status</h2>
+                <div class="space-y-2">
+                    <p class="text-gray-600 dark:text-gray-300">
+                        <strong>Sidebar Element:</strong> <span id="sidebarStatus">Checking...</span>
+                    </p>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        <strong>Body Margin:</strong> <span id="bodyMargin">Checking...</span>
+                    </p>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        <strong>Window Width:</strong> <span id="windowWidth">Checking...</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Test theme function
+        function testTheme(theme) {
+            if (window.globalThemeManager) {
+                window.globalThemeManager.setTheme(theme);
+            }
+        }
+        
+        // Update status
+        function updateStatus() {
+            const sidebar = document.getElementById('globalSidebar');
+            const body = document.body;
+            
+            // Check sidebar
+            if (sidebar) {
+                const isVisible = sidebar.style.display !== 'none' && 
+                                 !sidebar.classList.contains('-translate-x-full');
+                document.getElementById('sidebarStatus').textContent = 
+                    `Found (${isVisible ? 'Visible' : 'Hidden'})`;
+            } else {
+                document.getElementById('sidebarStatus').textContent = 'Not Found';
+            }
+            
+            // Check body margin
+            const computedStyle = window.getComputedStyle(body);
+            const marginLeft = computedStyle.marginLeft;
+            document.getElementById('bodyMargin').textContent = marginLeft;
+            
+            // Check window width
+            document.getElementById('windowWidth').textContent = `${window.innerWidth}px`;
+            
+            // Check current theme
+            const currentTheme = window.globalThemeManager ? 
+                window.globalThemeManager.getCurrentTheme() : 'unknown';
+            document.getElementById('currentTheme').textContent = currentTheme;
+        }
+        
+        // Initialize status
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(updateStatus, 100);
+        });
+        
+        // Update status on resize
+        window.addEventListener('resize', updateStatus);
+    </script>
+</body>
+</html>

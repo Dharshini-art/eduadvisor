@@ -8,6 +8,9 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    
     <!-- Custom CSS for dark mode and additional styles -->
     <script>
         tailwind.config = {
@@ -82,6 +85,9 @@
         </button>
     </div>
 
+    <!-- Global Theme Manager -->
+    <script src="{{ url_for('static', filename='js/unified-theme-manager.js') }}"></script>
+    
     <script>
         // Flash message auto-hide
         setTimeout(() => {
@@ -92,16 +98,27 @@
             });
         }, 5000);
 
-        // Dark mode toggle
+        // Dark mode toggle (legacy support)
         function toggleDarkMode() {
-            document.documentElement.classList.toggle('dark');
-            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+            if (window.globalThemeManager) {
+                window.globalThemeManager.toggleTheme();
+            } else {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            }
         }
 
-        // Load saved dark mode preference
-        if (localStorage.getItem('darkMode') === 'true') {
-            document.documentElement.classList.add('dark');
-        }
+        // Load saved theme preference
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (window.globalThemeManager) {
+                window.globalThemeManager.setTheme(savedTheme);
+            } else {
+                if (savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            }
+        });
     </script>
 
     {% block scripts %}{% endblock %}

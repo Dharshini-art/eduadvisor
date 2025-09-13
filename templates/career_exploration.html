@@ -3,122 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduAdvisor | Career Explorer</title>
+    <title>EduAdvisor | Professional Career Explorer</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Enhanced Screen Tracker -->
+    <script src="{{ url_for('static', filename='js/enhanced-screen-tracker.js') }}"></script>
+    <!-- Unified Theme Manager -->
+    <script src="{{ url_for('static', filename='js/unified-theme-manager.js') }}"></script>
+    <!-- Global Progress Tracker (for compatibility) -->
+    <script src="{{ url_for('static', filename='js/global-progress-tracker.js') }}"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        /* Import the Inter font for a clean, modern look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         
-        :root {
-            --primary-bg: #fafbfc;
-            --secondary-bg: #ffffff;
-            --text-primary: #1f2937;
-            --text-secondary: #6b7280;
-            --border-color: #e5e7eb;
-            --shadow-light: rgba(0, 0, 0, 0.05);
-            --shadow-medium: rgba(0, 0, 0, 0.1);
-            --gradient-start: #667eea;
-            --gradient-end: #764ba2;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --primary-bg: #0f172a;
-                --secondary-bg: #1e293b;
-                --text-primary: #f1f5f9;
-                --text-secondary: #94a3b8;
-                --border-color: #334155;
-                --shadow-light: rgba(0, 0, 0, 0.2);
-                --shadow-medium: rgba(0, 0, 0, 0.3);
-            }
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, var(--primary-bg) 0%, #f8fafc 100%);
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-primary);
+            min-height: 100vh;
             color: var(--text-primary);
             transition: all 0.3s ease;
-            min-height: 100vh;
         }
-
-        .main-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 24px;
-            min-height: 100vh;
-        }
-
+        
         .card {
-            background: var(--secondary-bg);
-            border-radius: 20px;
-            box-shadow: 0 4px 20px var(--shadow-light);
+            background: var(--card-bg);
             border: 1px solid var(--border-color);
-            padding: 24px;
-            cursor: pointer;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            padding: 2.5rem;
+            text-align: center;
             position: relative;
             overflow: hidden;
         }
-
+        
         .card::before {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
         }
-
+        
         .card:hover::before {
-            transform: scaleX(1);
+            opacity: 1;
         }
-
+        
         .card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 20px 40px var(--shadow-medium);
-            border-color: rgba(103, 126, 234, 0.3);
+            transform: translateY(-12px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
         }
-
-        .career-card {
-            background: linear-gradient(135deg, var(--secondary-bg) 0%, rgba(255, 255, 255, 0.8) 100%);
-            backdrop-filter: blur(10px);
+        
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            border-top: 4px solid #6366f1;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
         }
-
-        .graph-container {
-            height: 120px;
-            width: 100%;
-            margin-top: 20px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, rgba(103, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
-            padding: 10px;
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
-
-        .icon-bg {
-            width: 70px;
-            height: 70px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, rgba(103, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-            transition: all 0.3s ease;
-        }
-
-        .card:hover .icon-bg {
-            transform: scale(1.1);
-            background: linear-gradient(135deg, rgba(103, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
-        }
-
-        .career-details-container {
-            display: none;
-            animation: fadeInUp 0.5s ease-out;
-        }
-
+        
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -129,1176 +89,504 @@
                 transform: translateY(0);
             }
         }
-
-        .btn-back {
-            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
-            color: white;
-            padding: 12px 24px;
-            border-radius: 12px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease forwards;
         }
-
-        .btn-back:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(103, 126, 234, 0.3);
+        
+        /* Ensure proper layout with sidebar */
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+            padding: 1rem 1rem 1rem 1rem;
         }
-
-        .section-title {
-            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: 800;
-            text-align: center;
-            margin-bottom: 3rem;
+        
+        @media (max-width: 1023px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
         }
-
-        .skill-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin: 2px;
-        }
-
-        .skill-excellent { background: rgba(34, 197, 94, 0.1); color: #16a34a; }
-        .skill-strong { background: rgba(59, 130, 246, 0.1); color: #2563eb; }
-        .skill-developing { background: rgba(245, 158, 11, 0.1); color: #d97706; }
-        .skill-potential { background: rgba(139, 92, 246, 0.1); color: #7c3aed; }
-
-        .timeline-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            position: absolute;
-            left: -6px;
-            top: 8px;
-        }
-
-        .card-header {
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 16px;
-            margin-bottom: 20px;
-        }
-
-        .floating-particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: rgba(103, 126, 234, 0.3);
-            border-radius: 50%;
-            animation: float 6s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(180deg); }
-        }
-
-        .stats-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 16px;
-            margin-top: 16px;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 12px;
-            background: rgba(103, 126, 234, 0.05);
-            border-radius: 12px;
-            border: 1px solid rgba(103, 126, 234, 0.1);
-        }
-
-        .chart-legend {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-        }
-
-        .legend-dot {
+        
+        /* Custom scrollbar for the modal content */
+        .custom-scrollbar::-webkit-scrollbar {
             width: 8px;
-            height: 8px;
-            border-radius: 50%;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #334155;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* For the modal's background */
+        .modal-bg {
+            backdrop-filter: blur(12px);
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .8;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Floating Particles Background -->
-    <div class="floating-particles">
-        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
-        <div class="particle" style="left: 20%; animation-delay: 1s;"></div>
-        <div class="particle" style="left: 30%; animation-delay: 2s;"></div>
-        <div class="particle" style="left: 40%; animation-delay: 3s;"></div>
-        <div class="particle" style="left: 50%; animation-delay: 4s;"></div>
-        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
-        <div class="particle" style="left: 70%; animation-delay: 0.5s;"></div>
-        <div class="particle" style="left: 80%; animation-delay: 1.5s;"></div>
-        <div class="particle" style="left: 90%; animation-delay: 2.5s;"></div>
+    <!-- Global Sidebar -->
+    {% include 'components/global_sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Main Container -->
+        <div class="container mx-auto max-w-6xl">
+        <header class="text-center mb-16">
+            <h1 class="text-6xl font-extrabold mb-4 tracking-tight" style="color: var(--text-primary);">
+                EduAdvisor | <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600">Career Paths</span>
+            </h1>
+            <p class="text-xl max-w-2xl mx-auto" style="color: var(--text-secondary);">Navigate your future with intelligent career insights and data-driven recommendations.</p>
+        </header>
+
+        <!-- Career Selection Grid -->
+        <div id="career-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Career cards will be inserted here by JavaScript -->
+        </div>
     </div>
 
-    <!-- Main Content Container -->
-    <div class="main-container">
-        
-        <!-- Career Search and Filter -->
-        <div id="career-selection-view">
-            <h1 class="text-4xl md:text-6xl font-bold section-title">Discover Your Future</h1>
-            <p class="text-xl text-center mb-12 text-gray-600">Explore AI-powered career insights tailored to your journey</p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-
-                <div class="card career-card flex items-center p-6" data-career="Engineering">
-                    <div class="icon-bg mr-6">
-                        <i class="fas fa-rocket text-3xl" style="color: #667eea;"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Engineering</h3>
-                        <p class="text-sm text-gray-600">Build the future with innovation</p>
-                        <div class="flex gap-2 mt-2">
-                            <span class="skill-badge skill-excellent">High Demand</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card career-card flex items-center p-6" data-career="Medical">
-                    <div class="icon-bg mr-6">
-                        <i class="fas fa-heartbeat text-3xl" style="color: #ef4444;"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Medical & Healthcare</h3>
-                        <p class="text-sm text-gray-600">Heal and care for humanity</p>
-                        <div class="flex gap-2 mt-2">
-                            <span class="skill-badge skill-strong">Essential</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card career-card flex items-center p-6" data-career="Business">
-                    <div class="icon-bg mr-6">
-                        <i class="fas fa-chart-trending-up text-3xl" style="color: #22c55e;"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Business & Finance</h3>
-                        <p class="text-sm text-gray-600">Drive economic growth</p>
-                        <div class="flex gap-2 mt-2">
-                            <span class="skill-badge skill-excellent">Growing</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card career-card flex items-center p-6" data-career="Arts">
-                    <div class="icon-bg mr-6">
-                        <i class="fas fa-palette text-3xl" style="color: #f59e0b;"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Creative Arts</h3>
-                        <p class="text-sm text-gray-600">Express and inspire through creativity</p>
-                        <div class="flex gap-2 mt-2">
-                            <span class="skill-badge skill-potential">Digital Focus</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card career-card flex items-center p-6" data-career="IT">
-                    <div class="icon-bg mr-6">
-                        <i class="fas fa-code text-3xl" style="color: #8b5cf6;"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">IT & Software</h3>
-                        <p class="text-sm text-gray-600">Shape the digital world</p>
-                        <div class="flex gap-2 mt-2">
-                            <span class="skill-badge skill-excellent">AI Era</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card career-card flex items-center p-6" data-career="Science">
-                    <div class="icon-bg mr-6">
-                        <i class="fas fa-atom text-3xl" style="color: #ec4899;"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Science & Research</h3>
-                        <p class="text-sm text-gray-600">Discover and innovate</p>
-                        <div class="flex gap-2 mt-2">
-                            <span class="skill-badge skill-strong">Research Focus</span>
-                        </div>
-                    </div>
-                </div>
-                
+    <!-- Dynamic Modal for Detailed View -->
+    <div id="career-modal" class="fixed inset-0 flex items-center justify-center p-4 z-50 modal-bg hidden">
+        <div class="modal-content-container p-8 max-w-6xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex justify-between items-center mb-8">
+                <h2 id="modal-title" class="text-4xl font-bold" style="color: var(--text-primary);"></h2>
+                <button id="close-modal-btn" class="transition-colors duration-300 hover:scale-110" style="color: var(--text-secondary);">
+                    <i class="fas fa-times text-3xl"></i>
+                </button>
             </div>
-        </div>
-        
-        <!-- Detailed Career View -->
-        <div id="detailed-career-view" class="career-details-container">
-            <button id="back-button" class="btn-back mb-8">
-                <i class="fas fa-arrow-left"></i>
-                Back to Careers
-            </button>
             
-            <h1 id="career-title" class="text-4xl md:text-5xl font-bold section-title mb-12">Career Field Title</h1>
+            <!-- Loading and Error States -->
+            <div id="loading-state" class="text-center py-16">
+                <div class="loading-spinner mx-auto mb-6"></div>
+                <p class="text-xl font-semibold pulse-animation" style="color: var(--text-primary);">Analyzing career data...</p>
+                <p class="text-sm mt-2" style="color: var(--text-secondary);">Generating comprehensive insights</p>
+            </div>
+            <div id="error-state" class="text-center py-16 hidden">
+                <i class="fas fa-exclamation-triangle text-red-400 text-5xl mb-6"></i>
+                <p id="error-message" class="text-red-300 text-xl font-bold mb-2">Unable to load career data</p>
+                <p class="text-base" style="color: var(--text-secondary);">Please try again or contact support if the issue persists</p>
+                <button id="retry-btn" class="mt-6 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors">
+                    Try Again
+                </button>
+            </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Past Card -->
-                <div class="card">
-                    <div class="card-header">
-                        <div class="flex items-center">
-                            <div class="w-14 h-14 icon-bg mr-4">
-                                <i class="fas fa-history text-2xl" style="color: #8b5cf6;"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">Foundation Built</h2>
-                                <p class="text-sm text-gray-600">Your academic journey so far</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="past-content" class="space-y-4"></div>
-                    <div class="graph-container">
-                        <svg id="past-graph" width="100%" height="100%"></svg>
-                        <div class="chart-legend">
-                            <div class="legend-item">
-                                <div class="legend-dot" style="background: #8b5cf6;"></div>
-                                <span>Academic Progress</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Present Card -->
-                <div class="card">
-                    <div class="card-header">
-                        <div class="flex items-center">
-                            <div class="w-14 h-14 icon-bg mr-4">
-                                <i class="fas fa-compass text-2xl" style="color: #3b82f6;"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">Current Path</h2>
-                                <p class="text-sm text-gray-600">Active learning & exploration</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="present-content" class="space-y-4"></div>
-                    <div class="graph-container">
-                        <svg id="present-graph" width="100%" height="100%"></svg>
-                        <div class="chart-legend">
-                            <div class="legend-item">
-                                <div class="legend-dot" style="background: #3b82f6;"></div>
-                                <span>Skill Development</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Future Card -->
-                <div class="card">
-                    <div class="card-header">
-                        <div class="flex items-center">
-                            <div class="w-14 h-14 icon-bg mr-4">
-                                <i class="fas fa-rocket text-2xl" style="color: #22c55e;"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">AI-Powered Roadmap</h2>
-                                <p class="text-sm text-gray-600">Personalized career trajectory</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="future-content" class="space-y-4"></div>
-                    <div class="graph-container">
-                        <svg id="future-graph" width="100%" height="100%"></svg>
-                        <div class="chart-legend">
-                            <div class="legend-item">
-                                <div class="legend-dot" style="background: #22c55e;"></div>
-                                <span>Career Growth</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <!-- Content Container -->
+            <div id="modal-content" class="space-y-12 hidden">
+                <!-- Data analysis and graph will be dynamically injected here -->
             </div>
         </div>
-
     </div>
-
+    
     <script>
-        // Enhanced career data with real-world, current information
-        const careerData = {
-            "Engineering": {
-                title: "Engineering",
-                past: {
-                    content: `
-                        <div class="stats-container">
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-purple-600">92%</div>
-                                <div class="text-xs text-gray-600">Math Score</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-purple-600">88%</div>
-                                <div class="text-xs text-gray-600">Physics</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-purple-600">85%</div>
-                                <div class="text-xs text-gray-600">Chemistry</div>
-                            </div>
-                        </div>
-                        <p class="text-gray-600 mb-3">Strong foundation in STEM subjects</p>
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Problem Solving</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Logical Thinking</span>
-                                <span class="skill-badge skill-strong">Strong</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Technical Aptitude</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                        </div>
-                    `,
-                    graphData: [75, 82, 88, 91, 94, 96],
-                    color: "#8b5cf6"
+        // --- Core Application Logic ---
+
+        // Get DOM elements
+        const careerGrid = document.getElementById('career-grid');
+        const modal = document.getElementById('career-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalContent = document.getElementById('modal-content');
+        const loadingState = document.getElementById('loading-state');
+        const errorState = document.getElementById('error-state');
+        const errorMessageElem = document.getElementById('error-message');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        let myChart = null;
+        let currentCareer = null;
+
+        // Define the list of careers and their icons
+        const careers = [
+            { name: "Engineering", icon: "fas fa-cogs", color: "blue", gradient: "from-blue-500 to-indigo-600" },
+            { name: "Healthcare", icon: "fas fa-heartbeat", color: "red", gradient: "from-red-500 to-pink-600" },
+            { name: "Arts and Science", icon: "fas fa-palette", color: "purple", gradient: "from-purple-500 to-pink-600" },
+            { name: "Law", icon: "fas fa-gavel", color: "amber", gradient: "from-amber-500 to-orange-600" },
+            { name: "Business", icon: "fas fa-chart-line", color: "green", gradient: "from-green-500 to-emerald-600" },
+            { name: "Pure Science", icon: "fas fa-flask", color: "cyan", gradient: "from-cyan-500 to-blue-600" }
+        ];
+
+        // Mock data generator (simulates API response)
+        const generateMockData = (careerName) => {
+            const baseScores = {
+                "Engineering": [65, 78, 85],
+                "Healthcare": [75, 82, 87],
+                "Arts and Science": [60, 72, 78],
+                "Law": [68, 76, 81],
+                "Business": [72, 80, 86],
+                "Pure Science": [68, 75, 82]
+            };
+
+            const drivers = {
+                "Engineering": ["Technological innovation", "Infrastructure development", "Automation demand", "Green technology"],
+                "Healthcare": ["Aging population", "Medical breakthroughs", "Preventive care focus", "Telemedicine growth"],
+                "Arts and Science": ["Digital media expansion", "Interdisciplinary research", "Creative technology", "Cultural preservation"],
+                "Law": ["Regulatory complexity", "Digital rights issues", "International commerce", "Legal tech adoption"],
+                "Business": ["Global market expansion", "Digital transformation", "Sustainability focus", "Data-driven decisions"],
+                "Pure Science": ["Climate change urgency", "Biotech advancement", "Space exploration", "Quantum computing"]
+            };
+
+            const challenges = {
+                "Engineering": ["Skills gap", "Regulatory compliance", "Environmental concerns", "Cost pressures"],
+                "Healthcare": ["Regulatory hurdles", "Rising costs", "Ethical considerations", "Access inequality"],
+                "Arts and Science": ["Funding limitations", "Market recognition", "Technology integration", "Interdisciplinary barriers"],
+                "Law": ["Technology disruption", "Regulatory changes", "Access to justice", "Professional ethics"],
+                "Business": ["Market volatility", "Digital disruption", "Talent retention", "Sustainability pressures"],
+                "Pure Science": ["Research funding", "Publication pressure", "Long development cycles", "Commercial viability"]
+            };
+
+            const timelines = {
+                "Engineering": {
+                    past: "• Industrial Revolution foundations • Steam engines & mechanization • Civil infrastructure development • Electrical power systems • Manufacturing automation • Transportation revolution",
+                    present: "• Sustainable technology innovation • Smart city infrastructure • IoT and connected systems • Renewable energy solutions • Advanced materials science • Robotics and automation • AI integration in design",
+                    future: "• Carbon-neutral engineering • Autonomous transportation systems • Space colonization infrastructure • Quantum computing hardware • Bioengineering solutions • Climate adaptation technologies • Smart materials revolution"
                 },
-                present: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Current market trends & opportunities</p>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                                <div class="font-semibold text-blue-800">🚀 Space Tech Boom</div>
-                                <div class="text-sm text-blue-600">ISRO projects, SpaceX collaborations growing</div>
-                            </div>
-                            <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-400">
-                                <div class="font-semibold text-green-800">⚡ Clean Energy</div>
-                                <div class="text-sm text-green-600">Solar, wind, hydrogen sectors expanding</div>
-                            </div>
-                            <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
-                                <div class="font-semibold text-purple-800">🤖 Industry 4.0</div>
-                                <div class="text-sm text-purple-600">AI integration in manufacturing</div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="text-sm font-semibold text-gray-700 mb-2">Recommended Actions:</div>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• Join robotics/coding clubs</li>
-                                <li>• Learn CAD software (AutoCAD, SolidWorks)</li>
-                                <li>• Participate in hackathons</li>
-                            </ul>
-                        </div>
-                    `,
-                    graphData: [80, 85, 90, 93, 95, 97],
-                    color: "#3b82f6"
+                "Healthcare": {
+                    past: "• Traditional herbal medicine • Discovery of antibiotics • X-ray and imaging • Surgical advancements • Vaccine development • Medical device innovation • Hospital system establishment",
+                    present: "• Precision medicine • Telemedicine expansion • AI diagnostics • Gene therapy • Minimally invasive surgery • Digital health records • Personalized treatment plans • Preventive care focus",
+                    future: "• Nanomedicine applications • Regenerative medicine • AI-powered drug discovery • Robotic surgery • Longevity treatments • Mental health integration • Global health equity • Bioprinting organs"
                 },
-                future: {
-                    content: `
-                        <p class="text-gray-600 mb-3">AI-analyzed career predictions for 2025-2035</p>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Aerospace Engineer</div>
-                                    <div class="text-sm text-gray-600">₹15-40L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-excellent">95% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">AI/Robotics Engineer</div>
-                                    <div class="text-sm text-gray-600">₹20-60L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-strong">88% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Renewable Energy Engineer</div>
-                                    <div class="text-sm text-gray-600">₹12-35L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-potential">82% Match</span>
-                            </div>
-                        </div>
-                        <div class="mt-4 p-3 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg">
-                            <div class="text-sm font-semibold text-indigo-800 mb-1">💡 AI Insight</div>
-                            <div class="text-sm text-indigo-600">Based on your profile, you're 3x more likely to excel in emerging tech fields</div>
-                        </div>
-                    `,
-                    graphData: [85, 90, 94, 97, 99, 100],
-                    color: "#22c55e"
+                "Arts and Science": {
+                    past: "• Renaissance artistic innovation • Scientific method development • Cultural preservation • Academic institutions • Artistic movements • Research methodologies • Creative documentation techniques",
+                    present: "• Digital art and media • Science communication • Interactive exhibitions • Virtual reality experiences • Data visualization • Creative technologies • Interdisciplinary research • Cultural digitization",
+                    future: "• AI-assisted creativity • Immersive storytelling • Augmented reality art • Scientific visualization • Cultural preservation tech • Creative collaboration platforms • Artistic biotechnology • Space-based art"
+                },
+                "Law": {
+                    past: "• Ancient legal codes • Common law development • Constitutional frameworks • International law • Human rights evolution • Legal precedent systems • Court system establishment",
+                    present: "• Digital law practice • Cyber law development • AI in legal research • Online dispute resolution • Privacy regulations • International trade law • Environmental law • Legal tech adoption",
+                    future: "• AI-assisted legal analysis • Blockchain contracts • Virtual court systems • Automated legal services • Global digital rights • Space law development • Biotechnology regulations • Ethical AI governance"
+                },
+                "Business": {
+                    past: "• Trade route establishment • Banking system development • Industrial organization • Corporate structures • Market economies • International commerce • Business education foundations",
+                    present: "• Digital transformation • E-commerce platforms • Data-driven decisions • Global supply chains • Sustainable business models • Remote work culture • Startup ecosystems • Social responsibility focus",
+                    future: "• AI-powered business operations • Circular economy models • Virtual business environments • Cryptocurrency integration • Space commerce • Sustainable supply chains • Automated decision making • Global digital markets"
+                },
+                "Pure Science": {
+                    past: "• Scientific method establishment • Mathematical foundations • Natural philosophy • Laboratory development • Peer review systems • Scientific societies • Theoretical frameworks • Experimental techniques",
+                    present: "• Big data analysis • Computational modeling • International collaborations • Advanced instrumentation • Interdisciplinary research • Open science initiatives • Citizen science • Real-time data sharing",
+                    future: "• Quantum computing research • Interplanetary science • AI-driven discovery • Climate science solutions • Biotechnology breakthroughs • Space-based laboratories • Molecular engineering • Consciousness research"
                 }
-            },
-            "Medical": {
-                title: "Medical & Healthcare",
-                past: {
-                    content: `
-                        <div class="stats-container">
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-red-600">94%</div>
-                                <div class="text-xs text-gray-600">Biology</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-red-600">89%</div>
-                                <div class="text-xs text-gray-600">Chemistry</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-red-600">91%</div>
-                                <div class="text-xs text-gray-600">English</div>
-                            </div>
-                        </div>
-                        <p class="text-gray-600 mb-3">Strong foundation in life sciences</p>
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Analytical Skills</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Empathy & Care</span>
-                                <span class="skill-badge skill-strong">Strong</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Memory & Retention</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                        </div>
-                    `,
-                    graphData: [82, 86, 90, 93, 95, 97],
-                    color: "#ef4444"
-                },
-                present: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Healthcare evolution & current opportunities</p>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-red-50 rounded-lg border-l-4 border-red-400">
-                                <div class="font-semibold text-red-800">🏥 Telemedicine Growth</div>
-                                <div class="text-sm text-red-600">Digital health platforms expanding rapidly</div>
-                            </div>
-                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                                <div class="font-semibold text-blue-800">🧬 Personalized Medicine</div>
-                                <div class="text-sm text-blue-600">Genomics & precision therapy advancement</div>
-                            </div>
-                            <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-400">
-                                <div class="font-semibold text-green-800">🤖 Medical AI</div>
-                                <div class="text-sm text-green-600">AI diagnostics & robotic surgery</div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="text-sm font-semibold text-gray-700 mb-2">Preparation Tips:</div>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• NEET preparation intensively</li>
-                                <li>• Volunteer at local clinics</li>
-                                <li>• Learn medical terminology</li>
-                            </ul>
-                        </div>
-                    `,
-                    graphData: [85, 88, 91, 94, 96, 98],
-                    color: "#f87171"
-                },
-                future: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Healthcare careers shaped by technology</p>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-red-50 to-pink-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Digital Health Specialist</div>
-                                    <div class="text-sm text-gray-600">₹25-70L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-excellent">92% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Genetic Counselor</div>
-                                    <div class="text-sm text-gray-600">₹18-45L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-strong">87% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-teal-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Medical Data Scientist</div>
-                                    <div class="text-sm text-gray-600">₹22-55L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-potential">83% Match</span>
-                            </div>
-                        </div>
-                        <div class="mt-4 p-3 bg-gradient-to-r from-red-50 to-pink-50 rounded-lg">
-                            <div class="text-sm font-semibold text-red-800 mb-1">💡 AI Insight</div>
-                            <div class="text-sm text-red-600">Healthcare is digitalizing rapidly - combining medical knowledge with tech skills will be crucial</div>
-                        </div>
-                    `,
-                    graphData: [88, 91, 94, 96, 98, 100],
-                    color: "#dc2626"
-                }
-            },
-            "Business": {
-                title: "Business & Finance",
-                past: {
-                    content: `
-                        <div class="stats-container">
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-green-600">87%</div>
-                                <div class="text-xs text-gray-600">Economics</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-green-600">90%</div>
-                                <div class="text-xs text-gray-600">Accounts</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-green-600">85%</div>
-                                <div class="text-xs text-gray-600">Math</div>
-                            </div>
-                        </div>
-                        <p class="text-gray-600 mb-3">Strong analytical and communication foundation</p>
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Leadership</span>
-                                <span class="skill-badge skill-strong">Strong</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Communication</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Strategic Thinking</span>
-                                <span class="skill-badge skill-developing">Developing</span>
-                            </div>
-                        </div>
-                    `,
-                    graphData: [78, 82, 86, 88, 91, 93],
-                    color: "#16a34a"
-                },
-                present: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Business landscape transformation</p>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-400">
-                                <div class="font-semibold text-green-800">💰 FinTech Revolution</div>
-                                <div class="text-sm text-green-600">Digital payments, crypto, blockchain</div>
-                            </div>
-                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                                <div class="font-semibold text-blue-800">🛒 E-commerce Growth</div>
-                                <div class="text-sm text-blue-600">D2C brands, quick commerce booming</div>
-                            </div>
-                            <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
-                                <div class="font-semibold text-purple-800">📊 Data-Driven Decisions</div>
-                                <div class="text-sm text-purple-600">Analytics crucial for business success</div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="text-sm font-semibold text-gray-700 mb-2">Current Actions:</div>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• Start a mini business project</li>
-                                <li>• Learn Excel & Power BI</li>
-                                <li>• Follow business news daily</li>
-                            </ul>
-                        </div>
-                    `,
-                    graphData: [82, 86, 90, 93, 95, 97],
-                    color: "#22c55e"
-                },
-                future: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Future business roles in digital economy</p>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">FinTech Product Manager</div>
-                                    <div class="text-sm text-gray-600">₹30-80L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-excellent">91% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Digital Marketing Strategist</div>
-                                    <div class="text-sm text-gray-600">₹15-45L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-strong">86% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-violet-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Business Intelligence Analyst</div>
-                                    <div class="text-sm text-gray-600">₹18-50L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-potential">81% Match</span>
-                            </div>
-                        </div>
-                        <div class="mt-4 p-3 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg">
-                            <div class="text-sm font-semibold text-green-800 mb-1">💡 AI Insight</div>
-                            <div class="text-sm text-green-600">Business + Technology fusion creates highest-paying opportunities in next decade</div>
-                        </div>
-                    `,
-                    graphData: [85, 88, 92, 95, 97, 100],
-                    color: "#15803d"
-                }
-            },
-            "Arts": {
-                title: "Creative Arts",
-                past: {
-                    content: `
-                        <div class="stats-container">
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-yellow-600">92%</div>
-                                <div class="text-xs text-gray-600">Art & Design</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-yellow-600">88%</div>
-                                <div class="text-xs text-gray-600">English</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-yellow-600">85%</div>
-                                <div class="text-xs text-gray-600">History</div>
-                            </div>
-                        </div>
-                        <p class="text-gray-600 mb-3">Strong creative and cultural foundation</p>
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Creativity</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Visual Thinking</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Attention to Detail</span>
-                                <span class="skill-badge skill-strong">Strong</span>
-                            </div>
-                        </div>
-                    `,
-                    graphData: [75, 80, 85, 88, 91, 94],
-                    color: "#ca8a04"
-                },
-                present: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Creative industry digital transformation</p>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
-                                <div class="font-semibold text-yellow-800">🎨 Digital Art Boom</div>
-                                <div class="text-sm text-yellow-600">NFTs, digital galleries, AR/VR art</div>
-                            </div>
-                            <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
-                                <div class="font-semibold text-purple-800">📱 UX/UI Design</div>
-                                <div class="text-sm text-purple-600">High demand for app/web designers</div>
-                            </div>
-                            <div class="p-3 bg-red-50 rounded-lg border-l-4 border-red-400">
-                                <div class="font-semibold text-red-800">🎬 Content Creation</div>
-                                <div class="text-sm text-red-600">YouTube, Instagram, TikTok creators</div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="text-sm font-semibold text-gray-700 mb-2">Build Skills Now:</div>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• Master Adobe Creative Suite</li>
-                                <li>• Build online portfolio</li>
-                                <li>• Start content creation</li>
-                            </ul>
-                        </div>
-                    `,
-                    graphData: [83, 87, 90, 93, 95, 97],
-                    color: "#eab308"
-                },
-                future: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Creative careers in digital-first world</p>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">UX/UI Designer</div>
-                                    <div class="text-sm text-gray-600">₹20-60L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-excellent">94% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Motion Graphics Designer</div>
-                                    <div class="text-sm text-gray-600">₹15-40L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-strong">89% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-red-50 to-pink-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Creative Director</div>
-                                    <div class="text-sm text-gray-600">₹25-70L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-potential">85% Match</span>
-                            </div>
-                        </div>
-                        <div class="mt-4 p-3 bg-gradient-to-r from-yellow-50 to-pink-50 rounded-lg">
-                            <div class="text-sm font-semibold text-yellow-800 mb-1">💡 AI Insight</div>
-                            <div class="text-sm text-yellow-600">Creative + Tech skills combination will be most valuable in AI-assisted design era</div>
-                        </div>
-                    `,
-                    graphData: [87, 90, 93, 95, 97, 99],
-                    color: "#f59e0b"
-                }
-            },
-            "IT": {
-                title: "IT & Software Development",
-                past: {
-                    content: `
-                        <div class="stats-container">
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-purple-600">95%</div>
-                                <div class="text-xs text-gray-600">Computer Sci</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-purple-600">93%</div>
-                                <div class="text-xs text-gray-600">Mathematics</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-purple-600">89%</div>
-                                <div class="text-xs text-gray-600">Physics</div>
-                            </div>
-                        </div>
-                        <p class="text-gray-600 mb-3">Exceptional technical aptitude</p>
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Logical Thinking</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Problem Solving</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Algorithm Design</span>
-                                <span class="skill-badge skill-strong">Strong</span>
-                            </div>
-                        </div>
-                    `,
-                    graphData: [88, 91, 94, 96, 98, 99],
-                    color: "#9333ea"
-                },
-                present: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Tech industry current landscape</p>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
-                                <div class="font-semibold text-purple-800">🤖 AI/ML Revolution</div>
-                                <div class="text-sm text-purple-600">ChatGPT, LLMs, computer vision boom</div>
-                            </div>
-                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                                <div class="font-semibold text-blue-800">☁️ Cloud Computing</div>
-                                <div class="text-sm text-blue-600">AWS, Azure, GCP skills in demand</div>
-                            </div>
-                            <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-400">
-                                <div class="font-semibold text-green-800">🔒 Cybersecurity</div>
-                                <div class="text-sm text-green-600">Critical need for security experts</div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="text-sm font-semibold text-gray-700 mb-2">Priority Learning:</div>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• Master Python, JavaScript, React</li>
-                                <li>• Build GitHub portfolio</li>
-                                <li>• Contribute to open source</li>
-                            </ul>
-                        </div>
-                    `,
-                    graphData: [90, 93, 95, 97, 98, 99],
-                    color: "#c084fc"
-                },
-                future: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Next-gen tech roles & opportunities</p>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">AI/ML Engineer</div>
-                                    <div class="text-sm text-gray-600">₹35-100L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-excellent">96% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">DevOps Engineer</div>
-                                    <div class="text-sm text-gray-600">₹25-75L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-strong">91% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-teal-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Blockchain Developer</div>
-                                    <div class="text-sm text-gray-600">₹30-90L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-potential">87% Match</span>
-                            </div>
-                        </div>
-                        <div class="mt-4 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
-                            <div class="text-sm font-semibold text-purple-800 mb-1">💡 AI Insight</div>
-                            <div class="text-sm text-purple-600">You're entering tech at the perfect time - AI will amplify your coding abilities, not replace them</div>
-                        </div>
-                    `,
-                    graphData: [92, 94, 96, 98, 99, 100],
-                    color: "#8b5cf6"
-                }
-            },
-            "Science": {
-                title: "Science & Research",
-                past: {
-                    content: `
-                        <div class="stats-container">
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-pink-600">96%</div>
-                                <div class="text-xs text-gray-600">Biology</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-pink-600">91%</div>
-                                <div class="text-xs text-gray-600">Chemistry</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="text-2xl font-bold text-pink-600">88%</div>
-                                <div class="text-xs text-gray-600">Physics</div>
-                            </div>
-                        </div>
-                        <p class="text-gray-600 mb-3">Outstanding scientific reasoning abilities</p>
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Research Skills</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Data Analysis</span>
-                                <span class="skill-badge skill-strong">Strong</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">Critical Thinking</span>
-                                <span class="skill-badge skill-excellent">Excellent</span>
-                            </div>
-                        </div>
-                    `,
-                    graphData: [85, 88, 91, 94, 96, 97],
-                    color: "#db2777"
-                },
-                present: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Science frontiers & breakthrough areas</p>
-                        <div class="space-y-3">
-                            <div class="p-3 bg-pink-50 rounded-lg border-l-4 border-pink-400">
-                                <div class="font-semibold text-pink-800">🧬 CRISPR & Gene Editing</div>
-                                <div class="text-sm text-pink-600">Revolutionary biotechnology advances</div>
-                            </div>
-                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                                <div class="font-semibold text-blue-800">🌍 Climate Science</div>
-                                <div class="text-sm text-blue-600">Urgent need for environmental solutions</div>
-                            </div>
-                            <div class="p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
-                                <div class="font-semibold text-purple-800">🚀 Space Research</div>
-                                <div class="text-sm text-purple-600">Mars missions, space exploration</div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="text-sm font-semibold text-gray-700 mb-2">Research Preparation:</div>
-                            <ul class="text-sm text-gray-600 space-y-1">
-                                <li>• Join science olympiads</li>
-                                <li>• Learn R/Python for data analysis</li>
-                                <li>• Participate in research projects</li>
-                            </ul>
-                        </div>
-                    `,
-                    graphData: [87, 90, 93, 95, 97, 98],
-                    color: "#ec4899"
-                },
-                future: {
-                    content: `
-                        <p class="text-gray-600 mb-3">Future of scientific research & discovery</p>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-pink-50 to-rose-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Computational Biologist</div>
-                                    <div class="text-sm text-gray-600">₹30-80L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-excellent">93% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Climate Data Scientist</div>
-                                    <div class="text-sm text-gray-600">₹25-65L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-strong">88% Match</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-violet-50 rounded-lg">
-                                <div>
-                                    <div class="font-semibold text-gray-800">Pharmaceutical Researcher</div>
-                                    <div class="text-sm text-gray-600">₹20-55L avg salary</div>
-                                </div>
-                                <span class="skill-badge skill-potential">84% Match</span>
-                            </div>
-                        </div>
-                        <div class="mt-4 p-3 bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg">
-                            <div class="text-sm font-semibold text-pink-800 mb-1">💡 AI Insight</div>
-                            <div class="text-sm text-pink-600">Science + AI integration will accelerate discoveries - perfect timing for your career</div>
-                        </div>
-                    `,
-                    graphData: [90, 92, 95, 97, 98, 100],
-                    color: "#f43f5e"
-                }
-            }
+            };
+
+            return {
+                confidence: Math.floor(Math.random() * 20) + 75, // 75-95%
+                growthScores: baseScores[careerName] || [70, 80, 85],
+                keyDrivers: drivers[careerName] || ["Market demand", "Technology advancement", "Global trends", "Innovation"],
+                challenges: challenges[careerName] || ["Competition", "Regulation", "Technology changes", "Skills gap"],
+                past: timelines[careerName]?.past || "Historical development of the field.",
+                present: timelines[careerName]?.present || "Current state and opportunities.",
+                future: timelines[careerName]?.future || "Future outlook and potential."
+            };
         };
 
-        // Enhanced graph generation with modern styling
-        function generateGraph(elementId, data, color) {
-            const svg = document.getElementById(elementId);
-            if (!svg) return;
+        // Function to render the initial career cards
+        const renderCareerCards = () => {
+            careerGrid.innerHTML = careers.map((career, index) => `
+                <div class="card group fade-in-up" data-career="${career.name}" style="animation-delay: ${index * 0.1}s">
+                    <div class="relative z-10">
+                        <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br ${career.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                            <i class="${career.icon} text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">${career.name}</h3>
+                        <p class="text-sm" style="color: var(--text-secondary);">Explore career insights</p>
+                        <div class="mt-4 flex justify-center">
+                            <div class="w-8 h-1 bg-gradient-to-r ${career.gradient} rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        };
 
-            // Clear previous content
-            while (svg.firstChild) {
-                svg.removeChild(svg.firstChild);
+        // Function to show a section (loading, error, or content)
+        const showSection = (sectionId) => {
+            [loadingState, errorState, modalContent].forEach(el => el.classList.add('hidden'));
+            
+            // Destroy the chart if it exists before showing a new section
+            if (myChart) {
+                myChart.destroy();
+                myChart = null;
             }
 
-            const width = svg.clientWidth;
-            const height = svg.clientHeight;
-            const padding = 20;
-            const maxVal = Math.max(...data);
-            const minVal = Math.min(...data);
+            document.getElementById(sectionId).classList.remove('hidden');
+        };
 
-            // Create gradient definition
-            const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-            const gradient = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
-            gradient.setAttribute("id", `gradient-${elementId}`);
-            gradient.setAttribute("x1", "0%");
-            gradient.setAttribute("y1", "0%");
-            gradient.setAttribute("x2", "0%");
-            gradient.setAttribute("y2", "100%");
+        // Main function to handle card click and fetch data
+        const handleCareerClick = async (event) => {
+            const card = event.target.closest('.card');
+            if (!card) return;
 
-            const stop1 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
-            stop1.setAttribute("offset", "0%");
-            stop1.setAttribute("stop-color", color);
-            stop1.setAttribute("stop-opacity", "0.4");
+            const careerName = card.dataset.career;
+            currentCareer = careerName;
+            modalTitle.textContent = careerName;
+            showSection('loading-state');
+            modal.classList.remove('hidden');
 
-            const stop2 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
-            stop2.setAttribute("offset", "100%");
-            stop2.setAttribute("stop-color", color);
-            stop2.setAttribute("stop-opacity", "0.1");
-
-            gradient.appendChild(stop1);
-            gradient.appendChild(stop2);
-            defs.appendChild(gradient);
-            svg.appendChild(defs);
-
-            // Calculate points
-            const points = data.map((d, i) => {
-                const x = (i / (data.length - 1)) * (width - 2 * padding) + padding;
-                const y = height - ((d - minVal) / (maxVal - minVal) * (height - 2 * padding)) - padding;
-                return {x, y, value: d};
-            });
-
-            const pathString = points.map((point, i) => 
-                `${i === 0 ? 'M' : 'L'} ${point.x},${point.y}`
-            ).join(' ');
-
-            // Create area fill
-            const fillPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            fillPath.setAttribute("d", `${pathString} L${points[points.length-1].x},${height - padding} L${points[0].x},${height - padding} Z`);
-            fillPath.setAttribute("fill", `url(#gradient-${elementId})`);
-            fillPath.setAttribute("stroke", "none");
-
-            // Create line
-            const linePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            linePath.setAttribute("d", pathString);
-            linePath.setAttribute("stroke", color);
-            linePath.setAttribute("stroke-width", "3");
-            linePath.setAttribute("fill", "none");
-            linePath.setAttribute("stroke-linecap", "round");
-            linePath.setAttribute("stroke-linejoin", "round");
-
-            // Add data points
-            points.forEach((point, i) => {
-                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                circle.setAttribute("cx", point.x);
-                circle.setAttribute("cy", point.y);
-                circle.setAttribute("r", "4");
-                circle.setAttribute("fill", color);
-                circle.setAttribute("stroke", "#ffffff");
-                circle.setAttribute("stroke-width", "2");
-                circle.style.cursor = "pointer";
+            try {
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
                 
-                // Add hover effect
-                circle.addEventListener("mouseenter", () => {
-                    circle.setAttribute("r", "6");
-                    // You could add tooltip here
-                });
-                circle.addEventListener("mouseleave", () => {
-                    circle.setAttribute("r", "4");
-                });
+                // Generate mock data (in a real app, this would be an API call)
+                const data = generateMockData(careerName);
+
+                // Find career info for styling
+                const careerInfo = careers.find(c => c.name === careerName);
+
+                // Construct the HTML to inject into the modal
+                const contentHtml = `
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-12">
+                        <!-- Left side: Growth Chart -->
+                        <div class="stat-card p-8 rounded-2xl">
+                            <h3 class="text-2xl font-bold mb-6 text-center flex items-center justify-center gap-3" style="color: var(--text-primary);">
+                                <i class="fas fa-chart-line text-blue-400"></i>
+                                Growth Trajectory
+                            </h3>
+                            <div class="relative h-80">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Right side: Stats Grid -->
+                        <div class="space-y-6">
+                            <!-- Confidence Score -->
+                            <div class="stat-card p-8 rounded-2xl">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm font-medium mb-1" style="color: var(--text-secondary);">Market Confidence</p>
+                                        <p class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r ${careerInfo?.gradient}">${data.confidence}%</p>
+                                    </div>
+                                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${careerInfo?.gradient} flex items-center justify-center">
+                                        <i class="fas fa-bullseye text-2xl text-white"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Drivers and Challenges -->
+                            <div class="grid grid-cols-1 gap-6">
+                                <div class="stat-card p-6 rounded-2xl">
+                                    <h3 class="text-lg font-bold text-green-400 mb-4 flex items-center gap-2">
+                                        <i class="fas fa-rocket text-sm"></i>
+                                        Growth Drivers
+                                    </h3>
+                                    <div class="space-y-3">
+                                        ${data.keyDrivers.map(driver => `
+                                            <div class="flex items-center gap-3 text-sm" style="color: var(--text-primary);">
+                                                <div class="w-2 h-2 rounded-full bg-green-400"></div>
+                                                ${driver}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="stat-card p-6 rounded-2xl">
+                                    <h3 class="text-lg font-bold text-amber-400 mb-4 flex items-center gap-2">
+                                        <i class="fas fa-exclamation-triangle text-sm"></i>
+                                        Key Challenges
+                                    </h3>
+                                    <div class="space-y-3">
+                                        ${data.challenges.map(challenge => `
+                                            <div class="flex items-center gap-3 text-sm" style="color: var(--text-primary);">
+                                                <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+                                                ${challenge}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Overview -->
+                    <div class="space-y-6">
+                        <h3 class="text-3xl font-bold text-center mb-8" style="color: var(--text-primary);">Career Evolution Timeline</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <div class="stat-card p-8 rounded-2xl relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-slate-600 to-slate-700 rounded-full opacity-20 transform translate-x-6 -translate-y-6"></div>
+                                <h4 class="font-bold text-xl mb-4 flex items-center gap-3" style="color: var(--text-primary);">
+                                    <i class="fas fa-history" style="color: var(--text-secondary);"></i>
+                                    Past
+                                </h4>
+                                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${data.past}</p>
+                            </div>
+                            <div class="stat-card p-8 rounded-2xl relative overflow-hidden border-2 border-blue-500/30">
+                                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full opacity-20 transform translate-x-6 -translate-y-6"></div>
+                                <h4 class="font-bold text-xl text-blue-300 mb-4 flex items-center gap-3">
+                                    <i class="fas fa-clock text-blue-400"></i>
+                                    Present
+                                </h4>
+                                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${data.present}</p>
+                            </div>
+                            <div class="stat-card p-8 rounded-2xl relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-600 to-purple-700 rounded-full opacity-20 transform translate-x-6 -translate-y-6"></div>
+                                <h4 class="font-bold text-xl text-purple-300 mb-4 flex items-center gap-3">
+                                    <i class="fas fa-crystal-ball text-purple-400"></i>
+                                    Future
+                                </h4>
+                                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${data.future}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                modalContent.innerHTML = contentHtml;
+                showSection('modal-content');
+
+                // Create the chart
+                const ctx = document.getElementById('growthChart').getContext('2d');
+                const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+                gradient.addColorStop(0, 'rgba(99, 102, 241, 0.8)');
+                gradient.addColorStop(1, 'rgba(99, 102, 241, 0.1)');
                 
-                svg.appendChild(circle);
-            });
-
-            svg.appendChild(fillPath);
-            svg.appendChild(linePath);
-
-            // Add animation
-            const totalLength = linePath.getTotalLength();
-            linePath.style.strokeDasharray = totalLength;
-            linePath.style.strokeDashoffset = totalLength;
-            linePath.style.animation = "drawLine 2s ease-out forwards";
-            
-            // Add keyframes for animation
-            if (!document.querySelector('#graph-animations')) {
-                const style = document.createElement('style');
-                style.id = 'graph-animations';
-                style.textContent = `
-                    @keyframes drawLine {
-                        to {
-                            stroke-dashoffset: 0;
+                myChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Past', 'Present', 'Future'],
+                        datasets: [{
+                            label: 'Growth Score',
+                            data: data.growthScores,
+                            borderColor: '#6366f1',
+                            backgroundColor: gradient,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 8,
+                            pointBackgroundColor: '#6366f1',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 3,
+                            pointHoverRadius: 12,
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1e293b',
+                                titleColor: '#ffffff',
+                                bodyColor: '#e2e8f0',
+                                borderColor: '#6366f1',
+                                borderWidth: 2,
+                                cornerRadius: 12,
+                                padding: 16,
+                                titleFont: { size: 16, weight: 'bold' },
+                                bodyFont: { size: 14 },
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Growth Score: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: { color: '#475569', drawBorder: false },
+                                ticks: { 
+                                    color: '#94a3b8',
+                                    font: { size: 12, weight: '500' },
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { 
+                                    color: '#94a3b8',
+                                    font: { size: 12, weight: '500' }
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
                         }
                     }
-                `;
-                document.head.appendChild(style);
+                });
+
+            } catch (error) {
+                console.error("Error generating career data:", error);
+                errorMessageElem.textContent = "Failed to load career insights. Please try again.";
+                showSection('error-state');
             }
-        }
-
-        // Enhanced show career details function
-        function showCareerDetails(careerName) {
-            const data = careerData[careerName];
-            if (!data) return;
-
-            document.getElementById('career-selection-view').style.display = 'none';
-            const detailedView = document.getElementById('detailed-career-view');
-            detailedView.style.display = 'block';
-
-            document.getElementById('career-title').textContent = data.title + " Journey";
-            document.getElementById('past-content').innerHTML = data.past.content;
-            document.getElementById('present-content').innerHTML = data.present.content;
-            document.getElementById('future-content').innerHTML = data.future.content;
-
-            // Generate graphs with animation delay
-            setTimeout(() => generateGraph('past-graph', data.past.graphData, data.past.color), 100);
-            setTimeout(() => generateGraph('present-graph', data.present.graphData, data.present.color), 300);
-            setTimeout(() => generateGraph('future-graph', data.future.graphData, data.future.color), 500);
-        }
-
-        // Function to go back to the main selection view
-        function showCareerSelection() {
-            document.getElementById('detailed-career-view').style.display = 'none';
-            document.getElementById('career-selection-view').style.display = 'block';
-        }
-
-        // Enhanced event listeners with smooth interactions
-        document.querySelectorAll('#career-selection-view .card').forEach(card => {
-            card.addEventListener('click', () => {
-                // Add click animation
-                card.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    card.style.transform = '';
-                    showCareerDetails(card.dataset.career);
-                }, 150);
-            });
-
-            // Enhanced hover effects
-            card.addEventListener('mouseenter', () => {
-                card.querySelector('.icon-bg').style.transform = 'scale(1.1) rotate(5deg)';
-            });
-
-            card.addEventListener('mouseleave', () => {
-                card.querySelector('.icon-bg').style.transform = 'scale(1) rotate(0deg)';
-            });
-        });
-
-        // Event listener for the back button
-        document.getElementById('back-button').addEventListener('click', showCareerSelection);
-        
-        // Initial setup with entrance animations
-        window.onload = function() {
-            showCareerSelection();
-            
-            // Animate cards on load
-            const cards = document.querySelectorAll('.career-card');
-            cards.forEach((card, index) => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(30px)';
-                setTimeout(() => {
-                    card.style.transition = 'all 0.6s ease-out';
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, index * 100);
-            });
-
-            // Animate floating particles
-            const particles = document.querySelectorAll('.particle');
-            particles.forEach(particle => {
-                const randomX = Math.random() * 100;
-                const randomDelay = Math.random() * 6;
-                particle.style.left = randomX + '%';
-                particle.style.animationDelay = randomDelay + 's';
-            });
         };
 
-        // Re-generate graphs on window resize to ensure responsiveness
-        window.addEventListener('resize', () => {
-            const titleElement = document.getElementById('career-title');
-            if (titleElement && titleElement.textContent.includes('Journey')) {
-                const careerName = titleElement.textContent.replace(' Journey', '');
-                const data = careerData[careerName];
-                if (data) {
-                    generateGraph('past-graph', data.past.graphData, data.past.color);
-                    generateGraph('present-graph', data.present.graphData, data.present.color);
-                    generateGraph('future-graph', data.future.graphData, data.future.color);
+        // Event listeners
+        careerGrid.addEventListener('click', handleCareerClick);
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            if (myChart) {
+                myChart.destroy();
+                myChart = null;
+            }
+        });
+        
+        retryBtn.addEventListener('click', () => {
+            if (currentCareer) {
+                const card = document.querySelector(`[data-career="${currentCareer}"]`);
+                if (card) {
+                    handleCareerClick({ target: card });
                 }
             }
         });
-
-        // Add smooth scrolling and performance optimizations
-        document.addEventListener('DOMContentLoaded', function() {
-            // Intersection Observer for performance
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                    }
-                });
-            }, {
-                threshold: 0.1,
-                rootMargin: '50px'
-            });
-
-            // Observe elements for scroll animations
-            document.querySelectorAll('.card').forEach(card => {
-                observer.observe(card);
-            });
+        
+        // Close modal on backdrop click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+                if (myChart) {
+                    myChart.destroy();
+                    myChart = null;
+                }
+            }
+        });
+        
+        // Initial rendering of cards
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCareerCards();
         });
 
-        // Add keyboard navigation
+        // Add keyboard support
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (document.getElementById('detailed-career-view').style.display === 'block') {
-                    showCareerSelection();
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+                if (myChart) {
+                    myChart.destroy();
+                    myChart = null;
                 }
             }
         });
-
-        // Theme detection and adaptation
-        function updateTheme() {
-            const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.body.classList.toggle('dark-theme', isDark);
-        }
-
-        // Listen for theme changes
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateTheme);
-        updateTheme();
-
     </script>
-
+    </div>
 </body>
 </html>

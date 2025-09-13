@@ -8,6 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Global Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global-theme.css') }}">
+    <!-- Unified Theme Manager -->
+    <script src="{{ url_for('static', filename='js/unified-theme-manager.js') }}"></script>
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -71,33 +75,6 @@
             box-shadow: 0 6px 20px rgba(67, 233, 123, 0.6);
         }
         
-        /* Theme toggle styles */
-        .toggle-container {
-            display: inline-block;
-            width: 50px;
-            height: 28px;
-            background-color: #ccc;
-            border-radius: 14px;
-            position: relative;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .toggle-container.active {
-            background-color: #4338ca;
-        }
-        .toggle-ball {
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 24px;
-            height: 24px;
-            background-color: white;
-            border-radius: 50%;
-            transition: transform 0.2s;
-        }
-        .toggle-container.active .toggle-ball {
-            transform: translateX(22px);
-        }
 
         /* Dark mode overrides */
         html.dark body {
@@ -161,24 +138,144 @@
         html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
             background: #4a5568;
         }
+
+        /* Chat Modal Styles */
+        .quick-action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .quick-action-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Chat Message Styles */
+        .chat-message {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+
+        .chat-message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message-bubble.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-bubble.bot {
+            background-color: #f3f4f6;
+            color: #374151;
+            border-bottom-left-radius: 4px;
+        }
+
+        html.dark .message-bubble.bot {
+            background-color: #4a5568;
+            color: #e2e8f0;
+        }
+
+        .message-time {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: #f3f4f6;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            max-width: 70px;
+        }
+
+        html.dark .typing-indicator {
+            background-color: #4a5568;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background-color: #9ca3af;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
     </style>
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-200">
+<body>
+    <!-- Global Sidebar -->
+    {% include 'components/global_sidebar.html' %}
 
     <div class="max-w-7xl mx-auto min-h-screen flex flex-col p-6">
         <!-- Header Section -->
         <div class="w-full bg-gradient-header rounded-t-3xl p-6 text-white text-center shadow-lg">
-            <div class="flex justify-between items-center mb-4">
-                <div></div> <!-- Empty div for alignment -->
-                <h1 class="text-3xl font-extrabold flex-grow">
+            <div class="text-center mb-4">
+                <h1 class="text-3xl font-extrabold">
                     <i class="fas fa-comments mr-2"></i>Feedback & Support
                 </h1>
-                <div class="flex items-center">
-                    <div id="theme-toggle" class="toggle-container">
-                        <div class="toggle-ball"></div>
-                    </div>
-                    <i id="theme-icon" class="fas fa-sun text-xl ml-2"></i>
-                </div>
             </div>
             <p class="text-gray-100">Share your thoughts and get assistance.</p>
             <p id="user-id-display" class="text-sm text-gray-200 mt-2">Session ID: Ready to submit feedback</p>
@@ -241,7 +338,7 @@
                             <li class="flex items-center"><i class="fas fa-comments mr-2 text-blue-500"></i><span>Live Chat Available 24/7</span></li>
                         </ul>
                         <div class="text-center mt-6">
-                            <button id="chat-now-btn" class="contact-btn">Chat Now</button>
+                            <button id="chat-now-btn" class="contact-btn">Start Live Chat</button>
                         </div>
                     </div>
 
@@ -271,6 +368,64 @@
         </div>
     </div>
 
+    <!-- Live Chat Modal -->
+    <div id="chatModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-4xl h-96 flex flex-col">
+                <!-- Chat Header -->
+                <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 rounded-t-2xl flex justify-between items-center">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-green-400 rounded-full mr-3 animate-pulse"></div>
+                        <h3 class="text-lg font-semibold">Live Chat Support</h3>
+                        <span class="ml-2 text-sm text-blue-200">Online</span>
+                    </div>
+                    <button id="closeChat" class="text-white hover:text-gray-300 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div id="chatMessages" class="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-4">
+                    <!-- Welcome Message -->
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 max-w-xs">
+                            <p class="text-sm text-gray-800 dark:text-gray-200">Hello! I'm your EduAdvisor support assistant. How can I help you with accessing or using our platform today?</p>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">Just now</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Buttons -->
+                    <div class="flex flex-wrap gap-2 ml-11">
+                        <button class="quick-action-btn" data-action="access">How to access my profile?</button>
+                        <button class="quick-action-btn" data-action="upload">How to upload marksheets?</button>
+                        <button class="quick-action-btn" data-action="career">Career recommendations not working?</button>
+                        <button class="quick-action-btn" data-action="exams">Exam preparation resources?</button>
+                        <button class="quick-action-btn" data-action="progress">Progress tracking issues?</button>
+                    </div>
+                </div>
+
+                <!-- Chat Input Area -->
+                <div class="p-4 border-t border-gray-200 dark:border-gray-600">
+                    <div class="flex space-x-3">
+                        <input type="text" id="chatInput" placeholder="Type your message here..." 
+                               class="flex-1 p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500">
+                        <button id="sendMessage" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center space-x-2">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Send</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Press Enter to send</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Typing...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // In-memory storage for feedback
         let feedbackData = [];
@@ -278,9 +433,6 @@
         let sessionId = 'user_' + Math.random().toString(36).substr(2, 9);
 
         // --- DOM Elements ---
-        const themeToggle = document.getElementById('theme-toggle');
-        const htmlTag = document.documentElement;
-        const themeIcon = document.getElementById('theme-icon');
         const feedbackTextarea = document.getElementById('feedback-text');
         const submitFeedbackBtn = document.getElementById('submit-feedback-btn');
         const feedbackStatus = document.getElementById('feedback-status');
@@ -294,38 +446,6 @@
         userIdDisplay.textContent = `Session ID: ${sessionId}`;
 
 
-        // --- Theme Switching Logic ---
-        function getTheme() {
-            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                return 'dark';
-            }
-            return 'light';
-        }
-
-        function setTheme(theme) {
-            if (theme === 'dark') {
-                htmlTag.classList.add('dark');
-                themeToggle.classList.add('active');
-                themeIcon.classList.remove('fa-sun');
-                themeIcon.classList.add('fa-moon');
-                localStorage.setItem('theme', 'dark');
-            } else {
-                htmlTag.classList.remove('dark');
-                themeToggle.classList.remove('active');
-                themeIcon.classList.remove('fa-moon');
-                themeIcon.classList.add('fa-sun');
-                localStorage.setItem('theme', 'light');
-            }
-        }
-
-        // Apply theme on load
-        setTheme(getTheme());
-
-        // Toggle theme on button click
-        themeToggle.addEventListener('click', () => {
-            const currentTheme = getTheme();
-            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
-        });
 
         // --- Star Rating Logic ---
         function updateStarRating(rating) {
@@ -546,9 +666,240 @@ document.addEventListener('DOMContentLoaded', function() {
     loadUserFeedback();
     checkSubmitButtonState();
 });
-        // --- Chat Now Button ---
-        chatNowBtn.addEventListener('click', () => {
-            alert('Live chat feature would be integrated here. For now, please use the email: support@eduadvisor.com');
+        // --- Live Chat Functionality ---
+        const chatModal = document.getElementById('chatModal');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessageBtn = document.getElementById('sendMessage');
+        const closeChatBtn = document.getElementById('closeChat');
+
+        // Knowledge base for common project questions
+        const knowledgeBase = {
+            access: {
+                question: "How to access my profile?",
+                answer: "To access your academic profile, click on 'Academic Profile' in the sidebar navigation. You can view and edit your personal information, academic details, and upload your marksheets there.",
+                steps: [
+                    "1. Click on 'Academic Profile' in the left sidebar",
+                    "2. Fill in your personal and academic information",
+                    "3. Upload your 10th and 12th grade marksheets",
+                    "4. Click 'Save Profile' to store your information"
+                ]
+            },
+            upload: {
+                question: "How to upload marksheets?",
+                answer: "You can upload your marksheets in the Academic Profile section. The system supports PDF and image formats.",
+                steps: [
+                    "1. Go to 'Academic Profile' from the sidebar",
+                    "2. Scroll down to the 'Marksheet Upload' section",
+                    "3. Click 'Choose File' for 10th grade marksheet",
+                    "4. Select your PDF or image file",
+                    "5. Repeat for 12th grade marksheet",
+                    "6. Click 'Upload' to process the files"
+                ]
+            },
+            career: {
+                question: "Career recommendations not working?",
+                answer: "Career recommendations are generated based on your academic profile and uploaded marksheets. Make sure you have completed your profile and uploaded your marksheets.",
+                steps: [
+                    "1. Complete your Academic Profile with all required information",
+                    "2. Upload both 10th and 12th grade marksheets",
+                    "3. Go to 'Career Exploration' section",
+                    "4. Click 'Generate Recommendations'",
+                    "5. If issues persist, try refreshing the page"
+                ]
+            },
+            exams: {
+                question: "Exam preparation resources?",
+                answer: "Exam preparation resources are available in the 'Entrance Exams' section. You can find exam-specific information, preparation tips, and relevant links.",
+                steps: [
+                    "1. Navigate to 'Entrance Exams' from the sidebar",
+                    "2. Browse through available exam categories",
+                    "3. Click on specific exams for detailed information",
+                    "4. Use the preparation resources and study materials provided",
+                    "5. Track your progress in the Progress Analytics section"
+                ]
+            },
+            progress: {
+                question: "Progress tracking issues?",
+                answer: "Progress tracking helps you monitor your learning journey. Make sure you're actively using different sections of the platform for accurate tracking.",
+                steps: [
+                    "1. Use different sections of the platform regularly",
+                    "2. Check 'Progress Analytics' for detailed insights",
+                    "3. Complete skill assessments to track improvement",
+                    "4. Upload marksheets for academic progress tracking",
+                    "5. If data seems incorrect, try refreshing the page"
+                ]
+            },
+            general: {
+                login: "To access EduAdvisor, use the login credentials provided by your institution or create a new account using the signup option.",
+                navigation: "Use the sidebar on the left to navigate between different sections. Each section has specific features for your educational journey.",
+                support: "For additional support, you can email us at support@eduadvisor.com or use this live chat feature."
+            }
+        };
+
+        // Chat functionality
+        function openChat() {
+            chatModal.classList.remove('hidden');
+            chatInput.focus();
+        }
+
+        function closeChat() {
+            chatModal.classList.add('hidden');
+        }
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex items-start space-x-3 chat-message ${isUser ? 'user' : 'bot'}`;
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            if (isUser) {
+                messageDiv.innerHTML = `
+                    <div class="flex flex-col items-end w-full">
+                        <div class="message-bubble user">
+                            <p class="text-sm">${message}</p>
+                            <div class="message-time">${time}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="message-bubble bot">
+                        <p class="text-sm">${message}</p>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'flex items-start space-x-3 typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-sm"></i>
+                </div>
+                <div class="typing-indicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return typingDiv;
+        }
+
+        function removeTypingIndicator(typingElement) {
+            if (typingElement && typingElement.parentNode) {
+                typingElement.parentNode.removeChild(typingElement);
+            }
+        }
+
+        function generateResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            // Check for specific keywords and provide relevant responses
+            if (message.includes('profile') || message.includes('access')) {
+                return knowledgeBase.access;
+            } else if (message.includes('upload') || message.includes('marksheet')) {
+                return knowledgeBase.upload;
+            } else if (message.includes('career') || message.includes('recommendation')) {
+                return knowledgeBase.career;
+            } else if (message.includes('exam') || message.includes('preparation')) {
+                return knowledgeBase.exams;
+            } else if (message.includes('progress') || message.includes('tracking')) {
+                return knowledgeBase.progress;
+            } else if (message.includes('login') || message.includes('sign in')) {
+                return {
+                    answer: knowledgeBase.general.login,
+                    steps: [
+                        "1. Go to the login page",
+                        "2. Enter your username and password",
+                        "3. Click 'Login' to access your account",
+                        "4. If you don't have an account, click 'Sign Up'"
+                    ]
+                };
+            } else if (message.includes('navigate') || message.includes('navigation')) {
+                return {
+                    answer: knowledgeBase.general.navigation,
+                    steps: [
+                        "1. Use the sidebar on the left for main navigation",
+                        "2. Dashboard - Overview of your progress",
+                        "3. Academic Profile - Personal and academic information",
+                        "4. Career Exploration - Career recommendations",
+                        "5. Entrance Exams - Exam preparation resources",
+                        "6. Skill Assessment - Evaluate your skills",
+                        "7. Progress Analytics - Track your learning journey"
+                    ]
+                };
+            } else {
+                return {
+                    answer: "I understand you need help with EduAdvisor. Could you please be more specific about what you're looking for? You can ask about:\n\n• Accessing your profile\n• Uploading marksheets\n• Career recommendations\n• Exam preparation\n• Progress tracking\n• Navigation issues\n\nOr click on one of the quick action buttons above for common questions!",
+                    steps: []
+                };
+            }
+        }
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            chatInput.value = '';
+
+            const typingElement = showTypingIndicator();
+
+            setTimeout(() => {
+                removeTypingIndicator(typingElement);
+                const response = generateResponse(message);
+                
+                let responseText = response.answer;
+                if (response.steps && response.steps.length > 0) {
+                    responseText += '\n\n**Step-by-step guide:**\n' + response.steps.join('\n');
+                }
+                
+                addMessage(responseText);
+            }, 1500 + Math.random() * 1000);
+        }
+
+        // Event listeners
+        chatNowBtn.addEventListener('click', openChat);
+        closeChatBtn.addEventListener('click', closeChat);
+        sendMessageBtn.addEventListener('click', sendMessage);
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Close chat when clicking outside
+        chatModal.addEventListener('click', (e) => {
+            if (e.target === chatModal) {
+                closeChat();
+            }
+        });
+
+        // Quick action buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('quick-action-btn')) {
+                const action = e.target.dataset.action;
+                const response = knowledgeBase[action];
+                
+                if (response) {
+                    chatInput.value = response.question;
+                    sendMessage();
+                }
+            }
         });
 
         // Initialize

@@ -1,0 +1,301 @@
+/* Global Theme CSS for EduAdvisor */
+/* This file ensures consistent theming across all pages */
+
+:root {
+    /* Light Theme Variables */
+    --bg-primary: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    --bg-secondary: rgba(255, 255, 255, 0.95);
+    --text-primary: #1a202c;
+    --text-secondary: #4a5568;
+    --sidebar-bg: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+    --sidebar-text: #ecf0f1;
+    --card-bg: #ffffff;
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --border-color: #e2e8f0;
+    --hover-bg: #f7fafc;
+}
+
+/* Dark Theme Variables */
+.dark {
+    --bg-primary: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+    --bg-secondary: rgba(26, 32, 44, 0.95);
+    --text-primary: #f7fafc;
+    --text-secondary: #e2e8f0;
+    --sidebar-bg: linear-gradient(180deg, #1a202c 0%, #2d3748 100%);
+    --sidebar-text: #f7fafc;
+    --card-bg: #2d3748;
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    --border-color: #4a5568;
+    --hover-bg: #4a5568;
+}
+
+/* Global Theme Application */
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+/* Sidebar Visibility and Positioning */
+#globalSidebar {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 50 !important;
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    height: 100vh !important;
+    width: 240px !important;
+}
+
+/* Ensure sidebar is visible on desktop by default */
+@media (min-width: 1024px) {
+    #globalSidebar {
+        transform: translateX(0) !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    
+    /* Apply margin to body when sidebar is present */
+    body.has-sidebar {
+        margin-left: 240px !important;
+    }
+    
+    /* For templates with main-content class, let them handle their own margin */
+    .main-content {
+        margin-left: 240px !important;
+    }
+}
+
+/* Force sidebar visibility - override any hiding */
+#globalSidebar.hidden {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+}
+
+/* Override translate-x-full on desktop */
+@media (min-width: 1024px) {
+    #globalSidebar.-translate-x-full {
+        transform: translateX(0) !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+}
+
+/* Ensure sidebar text is always visible */
+#globalSidebar .sidebar-link {
+    color: white !important;
+    text-decoration: none !important;
+}
+
+#globalSidebar .sidebar-link span {
+    color: white !important;
+    font-weight: 500 !important;
+}
+
+#globalSidebar .sidebar-link:hover {
+    color: white !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+#globalSidebar .sidebar-link.active {
+    color: white !important;
+    background-color: rgba(59, 130, 246, 0.8) !important;
+}
+
+#globalSidebar h2, #globalSidebar p {
+    color: white !important;
+}
+
+#globalSidebar .text-white {
+    color: white !important;
+}
+
+#globalSidebar .text-blue-200 {
+    color: #bfdbfe !important;
+}
+
+/* Additional sidebar text visibility improvements */
+#globalSidebar {
+    color: white !important;
+}
+
+#globalSidebar * {
+    color: inherit !important;
+}
+
+#globalSidebar .sidebar-link i {
+    color: white !important;
+    opacity: 0.9 !important;
+}
+
+#globalSidebar .sidebar-link:hover i {
+    color: white !important;
+    opacity: 1 !important;
+}
+
+/* Ensure proper contrast for all text elements */
+#globalSidebar .text-sm {
+    color: white !important;
+    font-weight: 500 !important;
+}
+
+#globalSidebar .text-xs {
+    color: #bfdbfe !important;
+    font-weight: 400 !important;
+}
+
+/* Mobile sidebar behavior */
+@media (max-width: 1023px) {
+    #globalSidebar {
+        transform: translateX(-100%);
+        display: block !important;
+    }
+    
+    body.has-sidebar {
+        margin-left: 0 !important;
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+    }
+}
+
+/* Card Styling */
+.card, .upload-card {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+}
+
+/* Text Styling */
+.text-gray-800, .text-gray-900 {
+    color: var(--text-primary) !important;
+}
+
+.text-gray-600, .text-gray-700 {
+    color: var(--text-secondary) !important;
+}
+
+/* Background Styling */
+.bg-white {
+    background-color: var(--card-bg) !important;
+}
+
+.bg-gray-100 {
+    background-color: var(--hover-bg) !important;
+}
+
+/* Border Styling */
+.border-gray-200, .border-gray-300 {
+    border-color: var(--border-color) !important;
+}
+
+/* Input Styling */
+input, textarea, select {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+input:focus, textarea:focus, select:focus {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border-color: #6366f1;
+}
+
+/* Button Styling */
+.btn {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.btn:hover {
+    background-color: var(--hover-bg);
+}
+
+/* Modal Styling */
+.modal-content {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+}
+
+/* Notification Styling */
+.notification {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
+}
+
+/* Sidebar Styling */
+.sidebar {
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+}
+
+/* Theme Toggle Button */
+#themeToggle {
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+#themeToggle:hover {
+    background-color: var(--hover-bg);
+}
+
+/* Save Button Styling */
+.save-btn {
+    background: linear-gradient(135deg, #8b5cf6, #a855f7);
+    color: white;
+    border: 2px solid white;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.save-btn:hover {
+    background: linear-gradient(135deg, #7c3aed, #9333ea);
+    transform: scale(1.05);
+}
+
+/* Dark theme specific adjustments */
+.dark .save-btn {
+    border-color: #4a5568;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card, .upload-card {
+        margin: 0.5rem;
+        border-radius: 0.75rem;
+    }
+}
+
+/* Animation for theme transitions */
+* {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Ensure proper contrast in both themes */
+.dark a {
+    color: #60a5fa;
+}
+
+.dark a:hover {
+    color: #93c5fd;
+}
+
+.light a {
+    color: #2563eb;
+}
+
+.light a:hover {
+    color: #1d4ed8;
+}
