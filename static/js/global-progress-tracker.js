@@ -292,8 +292,16 @@ class GlobalThemeManager {
     }
 
     applyTheme(theme) {
+        // If body is not yet available (script loaded in <head>), defer until DOM ready
+        if (!document.body) {
+            document.addEventListener('DOMContentLoaded', () => this.applyTheme(theme), { once: true });
+            return;
+        }
+
         document.body.setAttribute('data-theme', theme);
-        document.documentElement.setAttribute('data-theme', theme);
+        if (document.documentElement) {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
         
         // Update theme icon if exists
         const themeIcon = document.getElementById('theme-icon');

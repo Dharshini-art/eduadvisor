@@ -7,6 +7,7 @@ from functools import wraps
 import json
 import requests
 import time
+import random
 from flask_cors import CORS
 import google.generativeai as genai
 from flask import send_from_directory
@@ -63,6 +64,63 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
     ''')
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS chat_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            session_id TEXT NOT NULL,
+            message TEXT NOT NULL,
+            is_user BOOLEAN NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS chat_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            session_id TEXT UNIQUE NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            last_activity TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            is_active BOOLEAN DEFAULT 1
+        )
+    ''')
+
+    # Create progress table if it doesn't exist
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            academic_score REAL,
+            skill_score REAL,
+            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+
+    # Create academic_profiles table to persist OCR analyses
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS academic_profiles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            extracted_text TEXT,
+            analysis_json TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+
+    # Ensure backward compatibility if an older academic_profiles exists without new columns
+    try:
+        existing_cols = [row[1] for row in cursor.execute("PRAGMA table_info(academic_profiles)").fetchall()]
+        if 'extracted_text' not in existing_cols:
+            cursor.execute("ALTER TABLE academic_profiles ADD COLUMN extracted_text TEXT")
+        if 'analysis_json' not in existing_cols:
+            cursor.execute("ALTER TABLE academic_profiles ADD COLUMN analysis_json TEXT")
+        if 'created_at' not in existing_cols:
+            cursor.execute("ALTER TABLE academic_profiles ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    except Exception as mig_err:
+        # Log and continue; inserts will attempt a second-chance migration too
+        print(f"Migration check for academic_profiles failed: {mig_err}")
 
     conn.commit()
     conn.close()
@@ -4779,6 +4837,7 @@ def login():
             session['logged_in'] = True
             session['email'] = user['email']
             session['username'] = user['username'] # Store username in session
+            session['user_id'] = user['id']
             flash('Login successful!', 'success')
             return redirect(url_for('dashboard'))
         else:
@@ -4854,15 +4913,6 @@ def analyze_marksheet():
         if not api_key:
             return jsonify({"error": "API key is not set. Please set the GOOGLE_API_KEY environment variable."}), 500
 
-        # Configure the generative AI model
-        genai.configure(api_key=api_key)
-        
-        # Instantiate the model with JSON response configuration
-        model = genai.GenerativeModel(
-            model_name='gemini-1.5-flash',
-            generation_config={"response_mime_type": "application/json"}
-        )
-
         # Get the extracted text from the request body
         data = request.json
         extracted_text = data.get('extractedText', '')
@@ -4900,13 +4950,127 @@ def analyze_marksheet():
             }}
         }}
         """
-        
-        # Make the API call to the Gemini model
-        response = model.generate_content(prompt)
 
-        # The API returns a text block that is a valid JSON string
-        analysis_json = json.loads(response.text)
+        analysis_json = None
+
+        # Try multiple model names via SDK first
+        try:
+            genai.configure(api_key=api_key)
+            model_names = [
+                'gemini-1.5-flash',
+                'gemini-1.5-flash-001',
+                'gemini-1.5-pro-001',
+                'gemini-1.0-pro'
+            ]
+            last_err = None
+            for model_name in model_names:
+                try:
+                    model = genai.GenerativeModel(
+                        model_name=model_name,
+                        generation_config={"response_mime_type": "application/json"}
+                    )
+                    response = model.generate_content(prompt)
+                    analysis_json = json.loads(response.text)
+                    break
+                except Exception as e_sdk:
+                    last_err = e_sdk
+            if analysis_json is None and last_err:
+                raise last_err
+        except Exception as sdk_err:
+            # Try REST fallback with a preview model
+            try:
+                payload = {
+                    "contents": [{"parts": [{"text": prompt}]}]
+                }
+                rest_model = 'gemini-2.5-flash-preview-05-20'
+                api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{rest_model}:generateContent?key={api_key}"
+                r = requests.post(api_url, json=payload, timeout=30)
+                r.raise_for_status()
+                result = r.json()
+                text_response = result['candidates'][0]['content']['parts'][0]['text']
+                analysis_json = json.loads(text_response)
+            except Exception as rest_err:
+                # Final local heuristic fallback to avoid 500s
+                try:
+                    strengths = []
+                    recommendations = []
+                    next_steps = [
+                        "Research colleges offering your best-scored subjects",
+                        "Prepare a study plan for weak areas",
+                        "Talk to a mentor about career options"
+                    ]
+                    t_lower = extracted_text.lower()
+                    if any(k in t_lower for k in ['math', 'mathematics', 'physics']):
+                        strengths.append('Strong quantitative aptitude')
+                        recommendations.append({
+                            "careerField": "Engineering / Data",
+                            "confidenceLevel": "Medium",
+                            "specificOptions": ["Software Engineer", "Data Analyst", "Mechanical Engineer"]
+                        })
+                    if any(k in t_lower for k in ['biology', 'zoology', 'botany', 'chemistry']):
+                        strengths.append('Good life-science foundation')
+                        recommendations.append({
+                            "careerField": "Healthcare / Biotech",
+                            "confidenceLevel": "Medium",
+                            "specificOptions": ["Doctor (via NEET)", "Biotech Research", "Pharmacy"]
+                        })
+                    if any(k in t_lower for k in ['english', 'language', 'history', 'economics', 'commerce']):
+                        strengths.append('Communication and theory-driven subjects')
+                        recommendations.append({
+                            "careerField": "Business / Arts",
+                            "confidenceLevel": "Medium",
+                            "specificOptions": ["Business Administration", "Economics", "Mass Communication"]
+                        })
+                    if not strengths:
+                        strengths = ["Consistent academic performance"]
+                        recommendations = [{
+                            "careerField": "General UG Pathways",
+                            "confidenceLevel": "Low",
+                            "specificOptions": ["B.Sc.", "B.Com", "BA"]
+                        }]
+                    analysis_json = {"analysis": {
+                        "strengths": strengths,
+                        "recommendations": recommendations,
+                        "nextSteps": next_steps
+                    }}
+                except Exception:
+                    return jsonify({"error": f"An error occurred on the server: {str(sdk_err)}"}), 500
         
+        # Persist the extracted text and analysis for the logged-in user (if any)
+        try:
+            user_id = session.get('user_id')
+            if user_id:
+                conn = get_db_connection()
+                cur = conn.cursor()
+                try:
+                    cur.execute(
+                        'INSERT INTO academic_profiles (user_id, extracted_text, analysis_json) VALUES (?, ?, ?)',
+                        (user_id, extracted_text, json.dumps(analysis_json))
+                    )
+                except Exception as first_insert_err:
+                    # Attempt on-the-fly migration for missing columns, then retry once
+                    try:
+                        cols = [row[1] for row in cur.execute("PRAGMA table_info(academic_profiles)").fetchall()]
+                        if 'extracted_text' not in cols:
+                            cur.execute("ALTER TABLE academic_profiles ADD COLUMN extracted_text TEXT")
+                        if 'analysis_json' not in cols:
+                            cur.execute("ALTER TABLE academic_profiles ADD COLUMN analysis_json TEXT")
+                        if 'created_at' not in cols:
+                            cur.execute("ALTER TABLE academic_profiles ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+                        # Retry insert
+                        cur.execute(
+                            'INSERT INTO academic_profiles (user_id, extracted_text, analysis_json) VALUES (?, ?, ?)',
+                            (user_id, extracted_text, json.dumps(analysis_json))
+                        )
+                    except Exception as second_err:
+                        print(f"Second-chance migration/insert failed: {second_err}")
+                        raise first_insert_err
+                conn.commit()
+                conn.close()
+        except Exception as db_err:
+            # Non-fatal: log server-side, still return analysis
+            print(f"Failed to persist academic profile: {db_err}")
+
         # Return the AI's analysis as a JSON response to the frontend
         return jsonify(analysis_json)
 
@@ -4914,6 +5078,33 @@ def analyze_marksheet():
         # Log the error for debugging purposes
         print(f"An error occurred: {e}")
         return jsonify({"error": f"An error occurred on the server: {str(e)}"}), 500
+
+
+# Fetch saved analyses for the logged-in user
+@app.route('/api/academic_profiles', methods=['GET'])
+@login_required
+def list_academic_profiles():
+    try:
+        user_id = session.get('user_id')
+        conn = get_db_connection()
+        cur = conn.cursor()
+        rows = cur.execute(
+            'SELECT id, extracted_text, analysis_json, created_at FROM academic_profiles WHERE user_id = ? ORDER BY created_at DESC',
+            (user_id,)
+        ).fetchall()
+        conn.close()
+        results = []
+        for row in rows:
+            results.append({
+                'id': row['id'],
+                'extracted_text': row['extracted_text'],
+                'analysis': json.loads(row['analysis_json']) if row['analysis_json'] else None,
+                'created_at': row['created_at']
+            })
+        return jsonify({'success': True, 'items': results})
+    except Exception as e:
+        print(f"Error loading academic profiles: {e}")
+        return jsonify({'success': False, 'message': 'Error loading analyses'}), 500
 
 
 @app.route('/career_exploration')
@@ -5151,6 +5342,11 @@ def timeline():
 def sw():
     return send_from_directory('.', 'sw.js')
 
+@app.route('/favicon.ico')
+def favicon():
+    # Serve a placeholder favicon to avoid 404s
+    return ('', 204)
+
 @app.route('/logout')
 def logout():
     """Clear the session and log the user out"""
@@ -5191,6 +5387,210 @@ def get_engagement_insights():
         'most_engaged_screen': None,
         'average_session_duration': 0
     })
+
+# Debug endpoint to check session status
+@app.route('/api/debug/session', methods=['GET'])
+def debug_session():
+    """Debug endpoint to check session status"""
+    return jsonify({
+        'user_id': session.get('user_id'),
+        'email': session.get('email'),
+        'username': session.get('username'),
+        'logged_in': session.get('logged_in', False),
+        'session_keys': list(session.keys())
+    })
+
+# Test endpoint for chat
+@app.route('/api/test/chat', methods=['POST'])
+def test_chat():
+    """Test endpoint for chat functionality"""
+    return jsonify({
+        'success': True,
+        'message': 'Chat test successful',
+        'ai_response': 'Hello! This is a test response from the chat system.'
+    })
+
+# Chat API Endpoints
+@app.route('/api/chat/send_message', methods=['POST'])
+def send_chat_message():
+    """API endpoint to send a chat message"""
+    try:
+        data = request.get_json()
+        message = data.get('message', '').strip()
+        session_id = data.get('session_id', '')
+        
+        print(f"Sending message: {message}, session_id: {session_id}")
+        
+        if not message:
+            return jsonify({'success': False, 'message': 'Message cannot be empty'}), 400
+        
+        user_id = session.get('user_id', 0)  # Use 0 for anonymous users
+        print(f"User ID: {user_id}")
+        
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Create or update chat session
+        cursor.execute('''
+            INSERT OR REPLACE INTO chat_sessions (user_id, session_id, last_activity, is_active)
+            VALUES (?, ?, CURRENT_TIMESTAMP, 1)
+        ''', (user_id, session_id))
+        
+        # Save user message
+        cursor.execute('''
+            INSERT INTO chat_messages (user_id, session_id, message, is_user)
+            VALUES (?, ?, ?, 1)
+        ''', (user_id, session_id, message))
+        
+        # Generate AI response
+        ai_response = generate_ai_chat_response(message)
+        print(f"Generated AI response: {ai_response}")
+        
+        # Save AI response
+        cursor.execute('''
+            INSERT INTO chat_messages (user_id, session_id, message, is_user)
+            VALUES (?, ?, ?, 0)
+        ''', (user_id, session_id, ai_response))
+        
+        conn.commit()
+        conn.close()
+        
+        return jsonify({
+            'success': True, 
+            'message': 'Message sent successfully',
+            'ai_response': ai_response
+        })
+        
+    except Exception as e:
+        print(f"Error sending message: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error sending message: {str(e)}'}), 500
+
+@app.route('/api/chat/get_messages/<session_id>', methods=['GET'])
+def get_chat_messages(session_id):
+    """API endpoint to get chat messages for a session"""
+    try:
+        user_id = session.get('user_id', 0)  # Use 0 for anonymous users
+        
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Get messages for this session
+        cursor.execute('''
+            SELECT message, is_user, created_at
+            FROM chat_messages 
+            WHERE user_id = ? AND session_id = ?
+            ORDER BY created_at ASC
+        ''', (user_id, session_id))
+        
+        messages = []
+        for row in cursor.fetchall():
+            messages.append({
+                'message': row[0],
+                'is_user': bool(row[1]),
+                'created_at': row[2]
+            })
+        
+        conn.close()
+        
+        return jsonify({
+            'success': True,
+            'messages': messages
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'message': 'Error retrieving messages'}), 500
+
+@app.route('/api/chat/create_session', methods=['POST'])
+def create_chat_session():
+    """API endpoint to create a new chat session"""
+    try:
+        user_id = session.get('user_id', 0)  # Use 0 for anonymous users
+        print(f"Creating chat session for user_id: {user_id}")
+        
+        session_id = 'chat_' + str(int(time.time() * 1000))
+        print(f"Generated session_id: {session_id}")
+        
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Create new chat session (allow anonymous users with user_id = 0)
+        cursor.execute('''
+            INSERT INTO chat_sessions (user_id, session_id, is_active)
+            VALUES (?, ?, 1)
+        ''', (user_id, session_id))
+        
+        conn.commit()
+        conn.close()
+        
+        print(f"Chat session created successfully: {session_id}")
+        return jsonify({
+            'success': True,
+            'session_id': session_id
+        })
+        
+    except Exception as e:
+        print(f"Error creating chat session: {str(e)}")
+        return jsonify({'success': False, 'message': f'Error creating session: {str(e)}'}), 500
+
+def generate_ai_chat_response(user_message):
+    """Generate AI response for chat messages"""
+    message = user_message.lower()
+    
+    # Enhanced knowledge base for more dynamic responses
+    responses = {
+        'greeting': [
+            "Hello! I'm your EduAdvisor support assistant. How can I help you today?",
+            "Hi there! I'm here to assist you with any questions about EduAdvisor. What would you like to know?",
+            "Welcome! I'm your AI assistant. Feel free to ask me anything about the platform."
+        ],
+        'profile': [
+            "To access your academic profile, click on 'Academic Profile' in the sidebar. You can view and edit your personal information, academic details, and upload your marksheets there.",
+            "Your academic profile is where you manage all your personal and academic information. Navigate to it from the left sidebar menu."
+        ],
+        'upload': [
+            "You can upload your marksheets in the Academic Profile section. The system supports PDF and image formats for both 10th and 12th grade marksheets.",
+            "To upload marksheets, go to Academic Profile and scroll down to the upload section. Make sure your files are in PDF or image format."
+        ],
+        'career': [
+            "Career recommendations are generated based on your academic profile and uploaded marksheets. Make sure you have completed your profile and uploaded your marksheets for accurate recommendations.",
+            "Our AI analyzes your academic performance and interests to provide personalized career suggestions. Complete your profile first for the best results."
+        ],
+        'exams': [
+            "Exam preparation resources are available in the 'Entrance Exams' section. You can find exam-specific information, preparation tips, and relevant study materials there.",
+            "Check out the Entrance Exams section for comprehensive exam preparation resources and study guides tailored to different entrance exams."
+        ],
+        'progress': [
+            "Progress tracking helps you monitor your learning journey. Use different sections of the platform regularly for accurate tracking and insights.",
+            "Your progress is tracked across all platform activities. Check the Progress Analytics section for detailed insights into your learning journey."
+        ],
+        'help': [
+            "I can help you with:\n• Accessing your profile\n• Uploading marksheets\n• Career recommendations\n• Exam preparation\n• Progress tracking\n• Navigation issues\n\nWhat specific help do you need?",
+            "Here's what I can assist you with:\n• Profile management\n• Academic data upload\n• Career guidance\n• Exam resources\n• Learning progress\n• Technical support\n\nJust ask me anything!"
+        ],
+        'default': [
+            "I understand you need help with EduAdvisor. Could you please be more specific about what you're looking for?",
+            "I'm here to help! Please let me know what specific aspect of EduAdvisor you'd like assistance with.",
+            "Feel free to ask me about any feature or functionality you'd like to explore on the platform."
+        ]
+    }
+    
+    # Determine response category
+    if any(word in message for word in ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening']):
+        return random.choice(responses['greeting'])
+    elif any(word in message for word in ['profile', 'academic', 'personal', 'information']):
+        return random.choice(responses['profile'])
+    elif any(word in message for word in ['upload', 'marksheet', 'document', 'file']):
+        return random.choice(responses['upload'])
+    elif any(word in message for word in ['career', 'recommendation', 'job', 'profession']):
+        return random.choice(responses['career'])
+    elif any(word in message for word in ['exam', 'preparation', 'study', 'entrance']):
+        return random.choice(responses['exams'])
+    elif any(word in message for word in ['progress', 'tracking', 'analytics', 'performance']):
+        return random.choice(responses['progress'])
+    elif any(word in message for word in ['help', 'support', 'assistance', 'guide']):
+        return random.choice(responses['help'])
+    else:
+        return random.choice(responses['default'])
 
 if __name__ == '__main__':
     # Initialize database before running the app

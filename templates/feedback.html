@@ -378,6 +378,7 @@
                         <div class="w-3 h-3 bg-green-400 rounded-full mr-3 animate-pulse"></div>
                         <h3 class="text-lg font-semibold">Live Chat Support</h3>
                         <span class="ml-2 text-sm text-blue-200">Online</span>
+                        <span id="chat-session-id" class="ml-4 text-xs text-blue-300"></span>
                     </div>
                     <button id="closeChat" class="text-white hover:text-gray-300 transition-colors">
                         <i class="fas fa-times text-xl"></i>
@@ -412,14 +413,14 @@
                     <div class="flex space-x-3">
                         <input type="text" id="chatInput" placeholder="Type your message here..." 
                                class="flex-1 p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500">
-                        <button id="sendMessage" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center space-x-2">
+                        <button id="sendMessage" type="button" onclick="sendMessage()" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center space-x-2">
                             <i class="fas fa-paper-plane"></i>
                             <span>Send</span>
                         </button>
                     </div>
                     <div class="flex items-center justify-between mt-2">
                         <span class="text-xs text-gray-500 dark:text-gray-400">Press Enter to send</span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">Typing...</span>
+                        <span id="typing-status" class="text-xs text-gray-500 dark:text-gray-400"></span>
                     </div>
                 </div>
             </div>
@@ -672,6 +673,19 @@ document.addEventListener('DOMContentLoaded', function() {
         const chatInput = document.getElementById('chatInput');
         const sendMessageBtn = document.getElementById('sendMessage');
         const closeChatBtn = document.getElementById('closeChat');
+        
+        // Validate DOM elements
+        console.log('Chat elements found:', {
+            chatModal: !!chatModal,
+            chatMessages: !!chatMessages,
+            chatInput: !!chatInput,
+            sendMessageBtn: !!sendMessageBtn,
+            closeChatBtn: !!closeChatBtn
+        });
+        
+        // Chat state management
+        let currentChatSessionId = null;
+        let isTyping = false;
 
         // Knowledge base for common project questions
         const knowledgeBase = {
@@ -737,21 +751,125 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         };
 
-        // Chat functionality
-        function openChat() {
+        // Dynamic Chat functionality
+        async function openChat() {
+            console.log('Opening chat...');
             chatModal.classList.remove('hidden');
             chatInput.focus();
+            
+            // Create new chat session if none exists
+            if (!currentChatSessionId) {
+                console.log('Creating new chat session...');
+                await createChatSession();
+            }
+            
+            console.log('Current session ID:', currentChatSessionId);
+            
+            // Load existing messages for this session
+            await loadChatMessages();
+            
+            // Add some dynamic features
+            addQuickActions();
         }
 
         function closeChat() {
             chatModal.classList.add('hidden');
         }
 
-        function addMessage(message, isUser = false) {
+        async function createChatSession() {
+            try {
+                console.log('Sending request to create chat session...');
+                const response = await fetch('/api/chat/create_session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.success) {
+                    currentChatSessionId = data.session_id;
+                    console.log('Chat session created:', currentChatSessionId);
+                    // Display session ID in chat header
+                    const sessionIdElement = document.getElementById('chat-session-id');
+                    if (sessionIdElement) {
+                        sessionIdElement.textContent = `Session: ${currentChatSessionId.substring(0, 8)}...`;
+                    }
+                    // Clear existing messages and show welcome message
+                    chatMessages.innerHTML = '';
+                    addWelcomeMessage();
+                } else {
+                    console.error('Failed to create chat session:', data.message);
+                }
+            } catch (error) {
+                console.error('Error creating chat session:', error);
+            }
+        }
+
+        function addWelcomeMessage() {
+            const welcomeDiv = document.createElement('div');
+            welcomeDiv.className = 'flex items-start space-x-3';
+            welcomeDiv.innerHTML = `
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-sm"></i>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 max-w-xs">
+                    <p class="text-sm text-gray-800 dark:text-gray-200">Hello! I'm your EduAdvisor support assistant. How can I help you with accessing or using our platform today?</p>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">Just now</span>
+                </div>
+            `;
+            chatMessages.appendChild(welcomeDiv);
+        }
+
+        function addQuickActions() {
+            // Only add quick actions if they don't already exist
+            if (document.querySelector('.quick-actions-container')) return;
+            
+            const quickActionsDiv = document.createElement('div');
+            quickActionsDiv.className = 'quick-actions-container flex flex-wrap gap-2 ml-11 mt-2';
+            quickActionsDiv.innerHTML = `
+                <button class="quick-action-btn" data-action="access">How to access my profile?</button>
+                <button class="quick-action-btn" data-action="upload">How to upload marksheets?</button>
+                <button class="quick-action-btn" data-action="career">Career recommendations not working?</button>
+                <button class="quick-action-btn" data-action="exams">Exam preparation resources?</button>
+                <button class="quick-action-btn" data-action="progress">Progress tracking issues?</button>
+            `;
+            chatMessages.appendChild(quickActionsDiv);
+        }
+
+        async function loadChatMessages() {
+            if (!currentChatSessionId) return;
+            
+            try {
+                const response = await fetch(`/api/chat/get_messages/${currentChatSessionId}`);
+                const data = await response.json();
+                
+                if (data.success && data.messages.length > 0) {
+                    // Clear existing messages
+                    chatMessages.innerHTML = '';
+                    
+                    // Add all messages
+                    data.messages.forEach(msg => {
+                        addMessage(msg.message, msg.is_user, msg.created_at);
+                    });
+                } else {
+                    // Show welcome message if no messages
+                    addWelcomeMessage();
+                }
+            } catch (error) {
+                console.error('Error loading chat messages:', error);
+            }
+        }
+
+        function addMessage(message, isUser = false, timestamp = null) {
             const messageDiv = document.createElement('div');
             messageDiv.className = `flex items-start space-x-3 chat-message ${isUser ? 'user' : 'bot'}`;
             
-            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const time = timestamp ? new Date(timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 
+                        new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
             
             if (isUser) {
                 messageDiv.innerHTML = `
@@ -768,17 +886,32 @@ document.addEventListener('DOMContentLoaded', function() {
                         <i class="fas fa-robot text-white text-sm"></i>
                     </div>
                     <div class="message-bubble bot">
-                        <p class="text-sm">${message}</p>
+                        <p class="text-sm">${message.replace(/\n/g, '<br>')}</p>
                         <div class="message-time">${time}</div>
                     </div>
                 `;
             }
             
             chatMessages.appendChild(messageDiv);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Smooth scroll to bottom
+            setTimeout(() => {
+                chatMessages.scrollTo({
+                    top: chatMessages.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 100);
         }
 
         function showTypingIndicator() {
+            if (isTyping) return null;
+            
+            isTyping = true;
+            const typingStatus = document.getElementById('typing-status');
+            if (typingStatus) {
+                typingStatus.textContent = 'AI is typing...';
+            }
+            
             const typingDiv = document.createElement('div');
             typingDiv.className = 'flex items-start space-x-3 typing-indicator';
             typingDiv.innerHTML = `
@@ -801,85 +934,123 @@ document.addEventListener('DOMContentLoaded', function() {
         function removeTypingIndicator(typingElement) {
             if (typingElement && typingElement.parentNode) {
                 typingElement.parentNode.removeChild(typingElement);
+                isTyping = false;
+                
+                const typingStatus = document.getElementById('typing-status');
+                if (typingStatus) {
+                    typingStatus.textContent = '';
+                }
             }
         }
 
-        function generateResponse(userMessage) {
-            const message = userMessage.toLowerCase();
-            
-            // Check for specific keywords and provide relevant responses
-            if (message.includes('profile') || message.includes('access')) {
-                return knowledgeBase.access;
-            } else if (message.includes('upload') || message.includes('marksheet')) {
-                return knowledgeBase.upload;
-            } else if (message.includes('career') || message.includes('recommendation')) {
-                return knowledgeBase.career;
-            } else if (message.includes('exam') || message.includes('preparation')) {
-                return knowledgeBase.exams;
-            } else if (message.includes('progress') || message.includes('tracking')) {
-                return knowledgeBase.progress;
-            } else if (message.includes('login') || message.includes('sign in')) {
-                return {
-                    answer: knowledgeBase.general.login,
-                    steps: [
-                        "1. Go to the login page",
-                        "2. Enter your username and password",
-                        "3. Click 'Login' to access your account",
-                        "4. If you don't have an account, click 'Sign Up'"
-                    ]
-                };
-            } else if (message.includes('navigate') || message.includes('navigation')) {
-                return {
-                    answer: knowledgeBase.general.navigation,
-                    steps: [
-                        "1. Use the sidebar on the left for main navigation",
-                        "2. Dashboard - Overview of your progress",
-                        "3. Academic Profile - Personal and academic information",
-                        "4. Career Exploration - Career recommendations",
-                        "5. Entrance Exams - Exam preparation resources",
-                        "6. Skill Assessment - Evaluate your skills",
-                        "7. Progress Analytics - Track your learning journey"
-                    ]
-                };
-            } else {
-                return {
-                    answer: "I understand you need help with EduAdvisor. Could you please be more specific about what you're looking for? You can ask about:\n\n• Accessing your profile\n• Uploading marksheets\n• Career recommendations\n• Exam preparation\n• Progress tracking\n• Navigation issues\n\nOr click on one of the quick action buttons above for common questions!",
-                    steps: []
-                };
-            }
-        }
-
-        function sendMessage() {
+        async function sendMessage() {
             const message = chatInput.value.trim();
-            if (!message) return;
+            if (!message) {
+                console.log('No message to send');
+                return;
+            }
+            
+            // Clear typing status
+            const typingStatus = document.getElementById('typing-status');
+            if (typingStatus) {
+                typingStatus.textContent = '';
+            }
+            clearTimeout(typingTimeout);
 
+            // Add user message immediately
             addMessage(message, true);
             chatInput.value = '';
 
+            // Show typing indicator
             const typingElement = showTypingIndicator();
 
-            setTimeout(() => {
-                removeTypingIndicator(typingElement);
-                const response = generateResponse(message);
-                
-                let responseText = response.answer;
-                if (response.steps && response.steps.length > 0) {
-                    responseText += '\n\n**Step-by-step guide:**\n' + response.steps.join('\n');
+            // Try to create session if we don't have one
+            if (!currentChatSessionId) {
+                console.log('No chat session, creating one...');
+                try {
+                    await createChatSession();
+                } catch (error) {
+                    console.error('Failed to create session, using fallback:', error);
+                    // Use a fallback session ID
+                    currentChatSessionId = 'fallback_' + Date.now();
                 }
+            }
+
+            try {
+                console.log('Sending message to backend:', message, 'Session:', currentChatSessionId);
+                // Send message to backend
+                const response = await fetch('/api/chat/send_message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: currentChatSessionId
+                    })
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
                 
-                addMessage(responseText);
-            }, 1500 + Math.random() * 1000);
+                // Remove typing indicator
+                removeTypingIndicator(typingElement);
+                
+                if (data.success) {
+                    // Add AI response
+                    addMessage(data.ai_response, false);
+                } else {
+                    addMessage('Sorry, I encountered an error. Please try again.', false);
+                }
+            } catch (error) {
+                removeTypingIndicator(typingElement);
+                console.error('Error sending message:', error);
+                
+                // Provide a fallback response
+                const fallbackResponse = generateFallbackResponse(message);
+                addMessage(fallbackResponse, false);
+            }
         }
 
         // Event listeners
         chatNowBtn.addEventListener('click', openChat);
         closeChatBtn.addEventListener('click', closeChat);
-        sendMessageBtn.addEventListener('click', sendMessage);
+        sendMessageBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            console.log('Send button clicked');
+            console.log('Button disabled?', sendMessageBtn.disabled);
+            console.log('Input value:', chatInput.value);
+            
+            // Visual feedback
+            sendMessageBtn.style.backgroundColor = '#4c51bf';
+            setTimeout(() => {
+                sendMessageBtn.style.backgroundColor = '';
+            }, 200);
+            
+            sendMessage();
+        });
 
         chatInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 sendMessage();
             }
+        });
+
+        // Show typing indicator when user is typing
+        let typingTimeout;
+        chatInput.addEventListener('input', () => {
+            const typingStatus = document.getElementById('typing-status');
+            if (typingStatus) {
+                typingStatus.textContent = 'You are typing...';
+            }
+            
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                if (typingStatus) {
+                    typingStatus.textContent = '';
+                }
+            }, 1000);
         });
 
         // Close chat when clicking outside
@@ -897,7 +1068,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 if (response) {
                     chatInput.value = response.question;
-                    sendMessage();
+                    // Trigger send message after a short delay to ensure input is set
+                    setTimeout(() => {
+                        sendMessage();
+                    }, 100);
                 }
             }
         });
@@ -905,6 +1079,75 @@ document.addEventListener('DOMContentLoaded', function() {
         // Initialize
         displayFeedback();
         checkSubmitButtonState();
+        
+        // Make sendMessage globally accessible
+        window.sendMessage = sendMessage;
+        
+        // Fallback response function
+        function generateFallbackResponse(message) {
+            const msg = message.toLowerCase();
+            
+            if (msg.includes('profile') || msg.includes('access')) {
+                return "To access your academic profile, click on 'Academic Profile' in the sidebar. You can view and edit your personal information, academic details, and upload your marksheets there.";
+            } else if (msg.includes('upload') || msg.includes('marksheet')) {
+                return "You can upload your marksheets in the Academic Profile section. The system supports PDF and image formats for both 10th and 12th grade marksheets.";
+            } else if (msg.includes('career') || msg.includes('recommendation')) {
+                return "Career recommendations are generated based on your academic profile and uploaded marksheets. Make sure you have completed your profile and uploaded your marksheets for accurate recommendations.";
+            } else if (msg.includes('exam') || msg.includes('preparation')) {
+                return "Exam preparation resources are available in the 'Entrance Exams' section. You can find exam-specific information, preparation tips, and relevant study materials there.";
+            } else if (msg.includes('progress') || msg.includes('tracking')) {
+                return "Progress tracking helps you monitor your learning journey. Use different sections of the platform regularly for accurate tracking and insights.";
+            } else if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                return "Hello! I'm your EduAdvisor support assistant. How can I help you today?";
+            } else {
+                return "I understand you need help with EduAdvisor. Could you please be more specific about what you're looking for? You can ask about accessing your profile, uploading marksheets, career recommendations, exam preparation, or progress tracking.";
+            }
+        }
+
+        // Test function for debugging
+        window.testChat = function() {
+            console.log('Testing chat functionality...');
+            console.log('Current session ID:', currentChatSessionId);
+            console.log('Chat input element:', chatInput);
+            console.log('Send button element:', sendMessageBtn);
+            
+            if (chatInput && sendMessageBtn) {
+                chatInput.value = 'Test message';
+                sendMessage();
+            } else {
+                console.error('Chat elements not found!');
+            }
+        };
+        
+        // Debug session function
+        window.debugSession = async function() {
+            try {
+                const response = await fetch('/api/debug/session');
+                const data = await response.json();
+                console.log('Session debug info:', data);
+                return data;
+            } catch (error) {
+                console.error('Error checking session:', error);
+            }
+        };
+        
+        // Test chat API function
+        window.testChatAPI = async function() {
+            try {
+                console.log('Testing chat API...');
+                const response = await fetch('/api/test/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                const data = await response.json();
+                console.log('Chat API test result:', data);
+                return data;
+            } catch (error) {
+                console.error('Error testing chat API:', error);
+            }
+        };
     </script>
 </body>
 </html>

@@ -725,6 +725,11 @@ class SkillAssessment {
     }
 
     showResults() {
+        console.log('showResults() called');
+        console.log('Current skills:', this.skills);
+        console.log('Current score:', this.score);
+        console.log('Current badges:', this.badges);
+        
         document.getElementById('assessmentScreen').classList.add('hidden');
         document.getElementById('resultsScreen').classList.remove('hidden');
         
@@ -732,18 +737,24 @@ class SkillAssessment {
         const maxPossibleScore = this.questions.reduce((sum, q) => sum + q.points, 0);
         const percentage = Math.round((this.score / maxPossibleScore) * 100);
         
+        console.log('Max possible score:', maxPossibleScore);
+        console.log('Percentage:', percentage);
+        
         // Update result displays with personality type
         document.getElementById('finalScore').textContent = this.score;
         document.getElementById('finalBadges').textContent = this.badges.length;
         document.getElementById('finalPercentage').textContent = percentage + '%';
         
         // Add personality type to results
+        console.log('Calling displayPersonalityType()');
         this.displayPersonalityType();
         
         // Show skill breakdown
+        console.log('Calling displaySkillBreakdown()');
         this.displaySkillBreakdown();
         
         // Generate recommendations
+        console.log('Calling generateRecommendations()');
         this.generateRecommendations();
         
         // Add celebration for high scores
@@ -753,8 +764,13 @@ class SkillAssessment {
     }
     
     displayPersonalityType() {
+        console.log('displayPersonalityType() called');
+        console.log('Personality traits:', this.personalityTraits);
+        
         const dominant = Object.entries(this.personalityTraits)
             .reduce((a, b) => this.personalityTraits[a[0]] > this.personalityTraits[b[0]] ? a : b);
+        
+        console.log('Dominant personality trait:', dominant);
         
         const personalityTypes = {
             analytical: {
@@ -784,9 +800,17 @@ class SkillAssessment {
         };
         
         const personality = personalityTypes[dominant[0]];
+        console.log('Selected personality:', personality);
         
         // Add personality section to results
-        const resultsContainer = document.querySelector('#resultsScreen .bg-white');
+        const resultsContainer = document.querySelector('#resultsScreen .card');
+        console.log('Results container:', resultsContainer);
+        
+        if (!resultsContainer) {
+            console.error('Results container not found!');
+            return;
+        }
+        
         const personalitySection = document.createElement('div');
         personalitySection.className = 'mb-8 p-6 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200';
         personalitySection.innerHTML = `
@@ -807,11 +831,27 @@ class SkillAssessment {
         
         // Insert after score summary
         const scoreSection = resultsContainer.querySelector('.grid.md\\:grid-cols-3');
-        scoreSection.parentNode.insertBefore(personalitySection, scoreSection.nextSibling);
+        console.log('Score section:', scoreSection);
+        
+        if (scoreSection && scoreSection.parentNode) {
+            scoreSection.parentNode.insertBefore(personalitySection, scoreSection.nextSibling);
+            console.log('Personality section added successfully');
+        } else {
+            console.error('Score section or parent not found, appending to results container');
+            resultsContainer.appendChild(personalitySection);
+        }
     }
 
     displaySkillBreakdown() {
+        console.log('displaySkillBreakdown() called');
         const container = document.getElementById('skillBreakdown');
+        console.log('Skill breakdown container:', container);
+        
+        if (!container) {
+            console.error('Skill breakdown container not found!');
+            return;
+        }
+        
         container.innerHTML = '';
         
         Object.entries(this.skills).forEach(([skill, score]) => {
@@ -821,22 +861,34 @@ class SkillAssessment {
             
             const percentage = maxSkillScore > 0 ? Math.round((score / maxSkillScore) * 100) : 0;
             
+            console.log(`Skill: ${skill}, Score: ${score}, Max: ${maxSkillScore}, Percentage: ${percentage}`);
+            
             const skillDiv = document.createElement('div');
             skillDiv.innerHTML = `
                 <div class="flex justify-between items-center mb-2">
-                    <span class="font-semibold text-gray-700">${this.formatCategory(skill)}</span>
-                    <span class="text-sm text-gray-600">${percentage}%</span>
+                    <span class="font-semibold text-gray-700 dark:text-gray-200">${this.formatCategory(skill)}</span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">${percentage}%</span>
                 </div>
-                <div class="bg-gray-200 rounded-full h-3">
+                <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-3">
                     <div class="progress-bar bg-gradient-to-r ${this.getSkillGradient(skill)} h-3 rounded-full" style="width: ${percentage}%"></div>
                 </div>
             `;
             container.appendChild(skillDiv);
         });
+        
+        console.log('Skill breakdown completed');
     }
 
     generateRecommendations() {
+        console.log('generateRecommendations() called');
         const container = document.getElementById('recommendationsContainer');
+        console.log('Recommendations container:', container);
+        
+        if (!container) {
+            console.error('Recommendations container not found!');
+            return;
+        }
+        
         container.innerHTML = '';
         
         // Find strongest and weakest skills
@@ -854,7 +906,11 @@ class SkillAssessment {
         const strongest = skillPercentages[0];
         const weakest = skillPercentages[skillPercentages.length - 1];
         
+        console.log('Strongest skill:', strongest);
+        console.log('Weakest skill:', weakest);
+        
         const recommendations = this.getRecommendationsForSkills(strongest.skill, weakest.skill);
+        console.log('Generated recommendations:', recommendations);
         
         // Add motivational header based on performance
         const maxPossibleScore = this.questions.reduce((sum, q) => sum + q.points, 0);
@@ -875,34 +931,34 @@ class SkillAssessment {
         
         // Add motivational message
         const motivationalDiv = document.createElement('div');
-        motivationalDiv.className = 'mb-6 p-4 bg-blue-50 border-l-4 border-blue-400 rounded';
+        motivationalDiv.className = 'mb-6 p-4 bg-blue-50 dark:bg-blue-500/10 border-l-4 border-blue-400 rounded';
         motivationalDiv.innerHTML = `
-            <p class="text-blue-800 font-semibold text-center">${motivationalHeader}</p>
+            <p class="text-blue-800 dark:text-blue-300 font-semibold text-center">${motivationalHeader}</p>
         `;
         container.parentNode.insertBefore(motivationalDiv, container);
         
         recommendations.forEach((rec, index) => {
             const recDiv = document.createElement('div');
             const colors = [
-                'bg-blue-50 border-l-4 border-blue-400',
-                'bg-green-50 border-l-4 border-green-400', 
-                'bg-purple-50 border-l-4 border-purple-400',
-                'bg-yellow-50 border-l-4 border-yellow-400',
-                'bg-pink-50 border-l-4 border-pink-400'
+                'bg-blue-50 dark:bg-blue-500/10 border-l-4 border-blue-400',
+                'bg-green-50 dark:bg-green-500/10 border-l-4 border-green-400', 
+                'bg-purple-50 dark:bg-purple-500/10 border-l-4 border-purple-400',
+                'bg-yellow-50 dark:bg-yellow-500/10 border-l-4 border-yellow-400',
+                'bg-pink-50 dark:bg-pink-500/10 border-l-4 border-pink-400'
             ];
             const textColors = [
-                'text-blue-800',
-                'text-green-800',
-                'text-purple-800', 
-                'text-yellow-800',
-                'text-pink-800'
+                'text-blue-800 dark:text-blue-300',
+                'text-green-800 dark:text-green-300',
+                'text-purple-800 dark:text-purple-300', 
+                'text-yellow-800 dark:text-yellow-300',
+                'text-pink-800 dark:text-pink-300'
             ];
             const bgColors = [
-                'bg-blue-100 text-blue-800',
-                'bg-green-100 text-green-800',
-                'bg-purple-100 text-purple-800',
-                'bg-yellow-100 text-yellow-800', 
-                'bg-pink-100 text-pink-800'
+                'bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-200',
+                'bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-200',
+                'bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-200',
+                'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-800 dark:text-yellow-200', 
+                'bg-pink-100 dark:bg-pink-500/20 text-pink-800 dark:text-pink-200'
             ];
             
             recDiv.className = `${colors[index % colors.length]} p-4 rounded skill-card`;
@@ -911,7 +967,7 @@ class SkillAssessment {
                     <div class="text-2xl mr-3">${rec.icon}</div>
                     <div>
                         <h4 class="font-semibold ${textColors[index % textColors.length]}">${rec.title}</h4>
-                        <p class="text-gray-600 mt-1">${rec.description}</p>
+                        <p class="text-gray-600 dark:text-gray-300 mt-1">${rec.description}</p>
                         <div class="mt-2">
                             <span class="inline-block ${bgColors[index % bgColors.length]} px-2 py-1 rounded text-sm">${rec.category}</span>
                         </div>
@@ -1122,6 +1178,9 @@ class SkillAssessment {
 
 // Global instance
 const assessment = new SkillAssessment();
+
+// Make assessment globally available
+window.assessment = assessment;
 
 // Global functions for UI interaction
 function startAssessment() {

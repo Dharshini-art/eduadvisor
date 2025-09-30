@@ -143,6 +143,86 @@
             backdrop-filter: blur(10px);
         }
         
+        /* Enhanced animations */
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(59, 130, 246, 0.6);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fade-in-up 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .animate-pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Chart container enhancements */
+        .chart-container {
+            position: relative;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(51, 65, 85, 0.8) 100%);
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chart-container:hover {
+            border-color: rgba(59, 130, 246, 0.6);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.2);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        
+        /* Interactive chart elements */
+        .chart-point {
+            transition: all 0.3s ease;
+        }
+        
+        .chart-point:hover {
+            transform: scale(1.2);
+        }
+        
+        /* Timeline enhancements */
+        .timeline-card {
+            backdrop-filter: blur(10px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .timeline-card:hover {
+            backdrop-filter: blur(15px);
+            transform: translateY(-5px) scale(1.02);
+        }
+        
         .pulse-animation {
             animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
@@ -236,76 +316,222 @@
             { name: "Pure Science", icon: "fas fa-flask", color: "cyan", gradient: "from-cyan-500 to-blue-600" }
         ];
 
-        // Mock data generator (simulates API response)
+        // Enhanced data generator with comprehensive field information
         const generateMockData = (careerName) => {
-            const baseScores = {
-                "Engineering": [65, 78, 85],
-                "Healthcare": [75, 82, 87],
-                "Arts and Science": [60, 72, 78],
-                "Law": [68, 76, 81],
-                "Business": [72, 80, 86],
-                "Pure Science": [68, 75, 82]
-            };
-
-            const drivers = {
-                "Engineering": ["Technological innovation", "Infrastructure development", "Automation demand", "Green technology"],
-                "Healthcare": ["Aging population", "Medical breakthroughs", "Preventive care focus", "Telemedicine growth"],
-                "Arts and Science": ["Digital media expansion", "Interdisciplinary research", "Creative technology", "Cultural preservation"],
-                "Law": ["Regulatory complexity", "Digital rights issues", "International commerce", "Legal tech adoption"],
-                "Business": ["Global market expansion", "Digital transformation", "Sustainability focus", "Data-driven decisions"],
-                "Pure Science": ["Climate change urgency", "Biotech advancement", "Space exploration", "Quantum computing"]
-            };
-
-            const challenges = {
-                "Engineering": ["Skills gap", "Regulatory compliance", "Environmental concerns", "Cost pressures"],
-                "Healthcare": ["Regulatory hurdles", "Rising costs", "Ethical considerations", "Access inequality"],
-                "Arts and Science": ["Funding limitations", "Market recognition", "Technology integration", "Interdisciplinary barriers"],
-                "Law": ["Technology disruption", "Regulatory changes", "Access to justice", "Professional ethics"],
-                "Business": ["Market volatility", "Digital disruption", "Talent retention", "Sustainability pressures"],
-                "Pure Science": ["Research funding", "Publication pressure", "Long development cycles", "Commercial viability"]
-            };
-
-            const timelines = {
+            const fieldData = {
                 "Engineering": {
-                    past: "• Industrial Revolution foundations • Steam engines & mechanization • Civil infrastructure development • Electrical power systems • Manufacturing automation • Transportation revolution",
-                    present: "• Sustainable technology innovation • Smart city infrastructure • IoT and connected systems • Renewable energy solutions • Advanced materials science • Robotics and automation • AI integration in design",
-                    future: "• Carbon-neutral engineering • Autonomous transportation systems • Space colonization infrastructure • Quantum computing hardware • Bioengineering solutions • Climate adaptation technologies • Smart materials revolution"
+                    growthScores: [65, 78, 85, 92, 95],
+                    confidence: 88,
+                    jobGrowth: 8.2,
+                    keyDrivers: [
+                        "AI and Machine Learning Integration",
+                        "Sustainable Technology Development", 
+                        "Smart Infrastructure Projects",
+                        "Automation and Robotics",
+                        "Green Energy Solutions",
+                        "Space Technology"
+                    ],
+                    challenges: [
+                        "Rapid Technology Changes",
+                        "Skills Gap in Emerging Tech",
+                        "Environmental Regulations",
+                        "Global Competition",
+                        "Cybersecurity Concerns"
+                    ],
+                    specializations: [
+                        "Software Engineering", "Civil Engineering", "Mechanical Engineering",
+                        "Electrical Engineering", "Biomedical Engineering", "Environmental Engineering",
+                        "Aerospace Engineering", "Computer Engineering", "Chemical Engineering"
+                    ],
+                    skills: [
+                        "Programming Languages", "CAD Software", "Project Management",
+                        "Problem Solving", "Mathematics", "Physics", "Communication",
+                        "Teamwork", "Innovation", "Continuous Learning"
+                    ],
+                    past: "🎯 Once upon a time, engineers were like super inventors! They built steam engines that powered trains, created electricity that lit up cities, and designed cars that changed how we travel. Think of them as the original problem-solvers who made our world work! They figured out how to build bridges, skyscrapers, and even spaceships!",
+                    present: "🚀 Today's engineers are like digital superheroes! They're building smart cities where everything talks to each other, creating robots that help us, and designing apps that make life easier. They're working on cool stuff like electric cars, renewable energy, and even helping save the planet! It's like being a real-life Tony Stark!",
+                    future: "🔮 The future of engineering is absolutely mind-blowing! Imagine building cities on Mars, creating robots that think like humans, or designing cars that fly! Engineers will solve climate change, explore space, and create technology we can't even dream of yet. You could be the next person to invent something that changes the world!"
                 },
                 "Healthcare": {
-                    past: "• Traditional herbal medicine • Discovery of antibiotics • X-ray and imaging • Surgical advancements • Vaccine development • Medical device innovation • Hospital system establishment",
-                    present: "• Precision medicine • Telemedicine expansion • AI diagnostics • Gene therapy • Minimally invasive surgery • Digital health records • Personalized treatment plans • Preventive care focus",
-                    future: "• Nanomedicine applications • Regenerative medicine • AI-powered drug discovery • Robotic surgery • Longevity treatments • Mental health integration • Global health equity • Bioprinting organs"
-                },
-                "Arts and Science": {
-                    past: "• Renaissance artistic innovation • Scientific method development • Cultural preservation • Academic institutions • Artistic movements • Research methodologies • Creative documentation techniques",
-                    present: "• Digital art and media • Science communication • Interactive exhibitions • Virtual reality experiences • Data visualization • Creative technologies • Interdisciplinary research • Cultural digitization",
-                    future: "• AI-assisted creativity • Immersive storytelling • Augmented reality art • Scientific visualization • Cultural preservation tech • Creative collaboration platforms • Artistic biotechnology • Space-based art"
-                },
-                "Law": {
-                    past: "• Ancient legal codes • Common law development • Constitutional frameworks • International law • Human rights evolution • Legal precedent systems • Court system establishment",
-                    present: "• Digital law practice • Cyber law development • AI in legal research • Online dispute resolution • Privacy regulations • International trade law • Environmental law • Legal tech adoption",
-                    future: "• AI-assisted legal analysis • Blockchain contracts • Virtual court systems • Automated legal services • Global digital rights • Space law development • Biotechnology regulations • Ethical AI governance"
+                    growthScores: [75, 82, 87, 91, 94],
+                    confidence: 92,
+                    jobGrowth: 15.2,
+                    keyDrivers: [
+                        "Aging Population Demographics",
+                        "Medical Technology Advances",
+                        "Preventive Care Focus",
+                        "Telemedicine Expansion",
+                        "Personalized Medicine",
+                        "Mental Health Awareness"
+                    ],
+                    challenges: [
+                        "Rising Healthcare Costs",
+                        "Regulatory Compliance",
+                        "Healthcare Access Inequality",
+                        "Ethical AI Implementation",
+                        "Workforce Shortages"
+                    ],
+                    specializations: [
+                        "Medicine", "Nursing", "Pharmacy", "Physical Therapy",
+                        "Medical Research", "Public Health", "Mental Health",
+                        "Radiology", "Surgery", "Emergency Medicine"
+                    ],
+                    skills: [
+                        "Medical Knowledge", "Patient Care", "Critical Thinking",
+                        "Communication", "Empathy", "Technology Proficiency",
+                        "Research Skills", "Problem Solving", "Teamwork", "Ethics"
+                    ],
+                    past: "🏥 Healthcare started with ancient healers using plants and herbs to help people feel better! Over time, amazing discoveries like antibiotics (that fight germs), vaccines (that prevent diseases), and X-rays (that let us see inside bodies) changed everything! Doctors learned how to do surgery and save lives in ways that seemed like magic!",
+                    present: "💊 Today's healthcare is like having superpowers! Doctors use computers to find diseases, robots to do surgery, and apps to check your health from home. They can fix hearts, replace joints, and even help people walk again! It's like being a real-life superhero who saves lives every day!",
+                    future: "🌟 The future of healthcare is incredible! Imagine printing new organs for people, using tiny robots to fix problems inside your body, or having a computer that can predict diseases before they happen! Doctors will be able to cure diseases we can't fix today and help people live longer, healthier lives!"
                 },
                 "Business": {
-                    past: "• Trade route establishment • Banking system development • Industrial organization • Corporate structures • Market economies • International commerce • Business education foundations",
-                    present: "• Digital transformation • E-commerce platforms • Data-driven decisions • Global supply chains • Sustainable business models • Remote work culture • Startup ecosystems • Social responsibility focus",
-                    future: "• AI-powered business operations • Circular economy models • Virtual business environments • Cryptocurrency integration • Space commerce • Sustainable supply chains • Automated decision making • Global digital markets"
+                    growthScores: [72, 80, 86, 89, 92],
+                    confidence: 85,
+                    jobGrowth: 7.8,
+                    keyDrivers: [
+                        "Digital Transformation",
+                        "Global Market Expansion",
+                        "Sustainability Focus",
+                        "Data Analytics",
+                        "E-commerce Growth",
+                        "Remote Work Culture"
+                    ],
+                    challenges: [
+                        "Market Volatility",
+                        "Digital Disruption",
+                        "Talent Retention",
+                        "Regulatory Changes",
+                        "Supply Chain Complexity"
+                    ],
+                    specializations: [
+                        "Finance", "Marketing", "Operations", "Human Resources",
+                        "Strategy", "Entrepreneurship", "International Business",
+                        "Supply Chain", "Data Analytics", "Consulting"
+                    ],
+                    skills: [
+                        "Leadership", "Strategic Thinking", "Financial Analysis",
+                        "Communication", "Negotiation", "Project Management",
+                        "Data Analysis", "Digital Marketing", "Team Building", "Innovation"
+                    ],
+                    past: "💼 Business started when people traded goods - like swapping apples for bread! Over time, smart people created banks to store money, companies to make products, and stores to sell things. They figured out how to make factories that could produce thousands of items, and how to sell products all around the world!",
+                    present: "📱 Today's business world is super exciting! People sell things online, work from anywhere in the world, and use computers to make smart decisions. Companies focus on helping the environment, treating customers well, and creating cool new products. It's like being a digital entrepreneur!",
+                    future: "🚀 The future of business is mind-blowing! Imagine having AI assistants that help run companies, virtual reality meetings, or even businesses in space! Companies will focus on making the world better, using technology to solve problems, and creating jobs that don't even exist yet!"
+                },
+                "Arts and Science": {
+                    growthScores: [60, 72, 78, 82, 85],
+                    confidence: 78,
+                    jobGrowth: 5.4,
+                    keyDrivers: [
+                        "Digital Media Expansion",
+                        "Interdisciplinary Research",
+                        "Creative Technology",
+                        "Cultural Preservation",
+                        "Science Communication",
+                        "Virtual Experiences"
+                    ],
+                    challenges: [
+                        "Funding Limitations",
+                        "Market Recognition",
+                        "Technology Integration",
+                        "Interdisciplinary Barriers",
+                        "Commercial Viability"
+                    ],
+                    specializations: [
+                        "Visual Arts", "Performing Arts", "Literature", "History",
+                        "Philosophy", "Anthropology", "Psychology", "Sociology",
+                        "Cultural Studies", "Digital Humanities"
+                    ],
+                    skills: [
+                        "Creativity", "Critical Thinking", "Research", "Communication",
+                        "Cultural Awareness", "Technology Skills", "Writing",
+                        "Analysis", "Presentation", "Collaboration"
+                    ],
+                    past: "🎨 Arts and Science have always been about exploring and creating! Ancient artists painted cave walls, while early scientists studied the stars and discovered how things work. The Renaissance period brought amazing art and scientific discoveries that changed the world. Universities were created to teach these subjects and preserve knowledge!",
+                    present: "✨ Today's artists and scientists are super creative! They use computers to create digital art, virtual reality to tell stories, and social media to share their work. Scientists communicate their discoveries through cool videos and interactive websites. It's like being a creative explorer who discovers new things!",
+                    future: "🌟 The future of arts and science is incredible! Imagine creating art with AI, telling stories in virtual reality, or even making art in space! Scientists will discover new planets, cure diseases, and create technology that helps everyone. These fields will help us understand the universe and express our creativity in amazing new ways!"
+                },
+                "Law": {
+                    growthScores: [68, 76, 81, 84, 87],
+                    confidence: 82,
+                    jobGrowth: 6.1,
+                    keyDrivers: [
+                        "Regulatory Complexity",
+                        "Digital Rights Issues",
+                        "International Commerce",
+                        "Legal Tech Adoption",
+                        "Cybersecurity Laws",
+                        "Environmental Regulations"
+                    ],
+                    challenges: [
+                        "Technology Disruption",
+                        "Regulatory Changes",
+                        "Access to Justice",
+                        "Professional Ethics",
+                        "Global Legal Harmonization"
+                    ],
+                    specializations: [
+                        "Corporate Law", "Criminal Law", "Environmental Law",
+                        "Intellectual Property", "International Law", "Family Law",
+                        "Tax Law", "Constitutional Law", "Immigration Law", "Cyber Law"
+                    ],
+                    skills: [
+                        "Legal Research", "Analytical Thinking", "Communication",
+                        "Negotiation", "Writing", "Problem Solving",
+                        "Ethics", "Technology Proficiency", "Client Relations", "Advocacy"
+                    ],
+                    past: "⚖️ Law started when people needed rules to live together peacefully! Ancient rulers created laws to protect people and solve disputes. Over time, smart legal minds developed systems for justice, human rights, and fair treatment. They created courts, constitutions, and international laws that help keep the world fair and organized!",
+                    present: "🏛️ Today's lawyers are like modern-day superheroes of justice! They help people with digital rights, protect the environment, and make sure technology is used fairly. They use computers to research cases, help solve disputes online, and work on important issues like privacy and human rights. It's like being a defender of fairness!",
+                    future: "🚀 The future of law is exciting! Imagine virtual courtrooms, AI assistants that help with legal research, or even laws for space exploration! Lawyers will work on new challenges like robot rights, virtual reality crimes, and making sure technology benefits everyone. They'll help create a fair and just future for all!"
                 },
                 "Pure Science": {
-                    past: "• Scientific method establishment • Mathematical foundations • Natural philosophy • Laboratory development • Peer review systems • Scientific societies • Theoretical frameworks • Experimental techniques",
-                    present: "• Big data analysis • Computational modeling • International collaborations • Advanced instrumentation • Interdisciplinary research • Open science initiatives • Citizen science • Real-time data sharing",
-                    future: "• Quantum computing research • Interplanetary science • AI-driven discovery • Climate science solutions • Biotechnology breakthroughs • Space-based laboratories • Molecular engineering • Consciousness research"
+                    growthScores: [68, 75, 82, 86, 90],
+                    confidence: 87,
+                    jobGrowth: 9.3,
+                    keyDrivers: [
+                        "Climate Change Urgency",
+                        "Biotech Advancement",
+                        "Space Exploration",
+                        "Quantum Computing",
+                        "AI Research",
+                        "Global Collaboration"
+                    ],
+                    challenges: [
+                        "Research Funding",
+                        "Publication Pressure",
+                        "Long Development Cycles",
+                        "Commercial Viability",
+                        "Interdisciplinary Integration"
+                    ],
+                    specializations: [
+                        "Physics", "Chemistry", "Biology", "Mathematics",
+                        "Astronomy", "Geology", "Environmental Science",
+                        "Computer Science", "Statistics", "Materials Science"
+                    ],
+                    skills: [
+                        "Scientific Method", "Mathematical Analysis", "Research Design",
+                        "Data Analysis", "Critical Thinking", "Problem Solving",
+                        "Communication", "Collaboration", "Innovation", "Persistence"
+                    ],
+                    past: "🔬 Pure Science is all about discovering how the universe works! Ancient scientists studied the stars, figured out math, and discovered how plants and animals live. They created the scientific method - a way to test ideas and find truth! They built telescopes to see faraway planets and microscopes to see tiny things!",
+                    present: "🧪 Today's scientists are like cosmic detectives! They use super-powerful computers, giant telescopes, and amazing machines to study everything from tiny atoms to huge galaxies. They're working on quantum computers, studying climate change, and exploring space. It's like being a real-life explorer of the unknown!",
+                    future: "🌟 The future of science is absolutely incredible! Imagine quantum computers that can solve impossible problems, space colonies on other planets, or even the ability to edit genes to cure diseases! Scientists will discover new worlds, solve climate change, and unlock secrets of the universe that we can't even imagine yet!"
                 }
             };
 
+            const data = fieldData[careerName] || fieldData["Engineering"];
+
             return {
-                confidence: Math.floor(Math.random() * 20) + 75, // 75-95%
-                growthScores: baseScores[careerName] || [70, 80, 85],
-                keyDrivers: drivers[careerName] || ["Market demand", "Technology advancement", "Global trends", "Innovation"],
-                challenges: challenges[careerName] || ["Competition", "Regulation", "Technology changes", "Skills gap"],
-                past: timelines[careerName]?.past || "Historical development of the field.",
-                present: timelines[careerName]?.present || "Current state and opportunities.",
-                future: timelines[careerName]?.future || "Future outlook and potential."
+                confidence: data.confidence,
+                growthScores: data.growthScores,
+                jobGrowth: data.jobGrowth,
+                keyDrivers: data.keyDrivers,
+                challenges: data.challenges,
+                specializations: data.specializations,
+                skills: data.skills,
+                past: data.past,
+                present: data.present,
+                future: data.future
             };
         };
 
@@ -361,45 +587,108 @@
                 // Find career info for styling
                 const careerInfo = careers.find(c => c.name === careerName);
 
-                // Construct the HTML to inject into the modal
+                // Construct the enhanced HTML to inject into the modal
                 const contentHtml = `
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-12">
-                        <!-- Left side: Growth Chart -->
-                        <div class="stat-card p-8 rounded-2xl">
-                            <h3 class="text-2xl font-bold mb-6 text-center flex items-center justify-center gap-3" style="color: var(--text-primary);">
-                                <i class="fas fa-chart-line text-blue-400"></i>
-                                Growth Trajectory
+                    <!-- Header Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="stat-card p-6 rounded-2xl text-center">
+                            <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${careerInfo?.gradient} flex items-center justify-center">
+                                <i class="fas fa-bullseye text-xl text-white"></i>
+                            </div>
+                            <p class="text-sm font-medium mb-1" style="color: var(--text-secondary);">Career Potential</p>
+                            <p class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r ${careerInfo?.gradient}">${data.confidence}%</p>
+                        </div>
+                        <div class="stat-card p-6 rounded-2xl text-center">
+                            <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
+                                <i class="fas fa-chart-line text-xl text-white"></i>
+                            </div>
+                            <p class="text-sm font-medium mb-1" style="color: var(--text-secondary);">Growth Rate</p>
+                            <p class="text-2xl font-bold text-green-400">${data.jobGrowth}%</p>
+                        </div>
+                        <div class="stat-card p-6 rounded-2xl text-center">
+                            <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
+                                <i class="fas fa-graduation-cap text-xl text-white"></i>
+                            </div>
+                            <p class="text-sm font-medium mb-1" style="color: var(--text-secondary);">Career Paths</p>
+                            <p class="text-2xl font-bold text-purple-400">${data.specializations.length}</p>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Growth Trajectory Chart -->
+                    <div class="chart-container mb-8 animate-fade-in-up" style="animation-delay: 0.3s;">
+                        <div class="text-center mb-6">
+                            <h3 class="text-3xl font-bold mb-4 flex items-center justify-center gap-4" style="color: var(--text-primary);">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center animate-float">
+                                    <i class="fas fa-chart-line text-white text-xl"></i>
+                                </div>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600">Growth Trajectory</span>
                             </h3>
-                            <div class="relative h-80">
-                                <canvas id="growthChart"></canvas>
+                            <p class="text-lg text-slate-300 mb-4">5-Year Career Growth Projection</p>
+                            <div class="flex justify-center gap-6 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                    <span class="text-slate-400">Growth Score</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                                    <span class="text-slate-400">Market Trend</span>
+                                </div>
                             </div>
                         </div>
+                        <div class="relative h-96">
+                                <canvas id="growthChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 rounded-full text-blue-300 text-sm">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Hover over data points for detailed insights</span>
+                            </div>
+                        </div>
+                    </div>
 
-                        <!-- Right side: Stats Grid -->
-                        <div class="space-y-6">
-                            <!-- Confidence Score -->
-                            <div class="stat-card p-8 rounded-2xl">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <p class="text-sm font-medium mb-1" style="color: var(--text-secondary);">Market Confidence</p>
-                                        <p class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r ${careerInfo?.gradient}">${data.confidence}%</p>
+
+                    <!-- Specializations and Skills -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div class="stat-card p-6 rounded-2xl">
+                            <h3 class="text-xl font-bold text-blue-400 mb-4 flex items-center gap-2">
+                                <i class="fas fa-briefcase text-lg"></i>
+                                Career Specializations
+                            </h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                ${data.specializations.map(spec => `
+                                    <div class="flex items-center gap-2 text-sm p-2 rounded-lg" style="background: rgba(99, 102, 241, 0.1); color: var(--text-primary);">
+                                        <div class="w-2 h-2 rounded-full bg-blue-400"></div>
+                                        ${spec}
                                     </div>
-                                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${careerInfo?.gradient} flex items-center justify-center">
-                                        <i class="fas fa-bullseye text-2xl text-white"></i>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="stat-card p-6 rounded-2xl">
+                            <h3 class="text-xl font-bold text-purple-400 mb-4 flex items-center gap-2">
+                                <i class="fas fa-tools text-lg"></i>
+                                Key Skills Required
+                            </h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                ${data.skills.map(skill => `
+                                    <div class="flex items-center gap-2 text-sm p-2 rounded-lg" style="background: rgba(139, 92, 246, 0.1); color: var(--text-primary);">
+                                        <div class="w-2 h-2 rounded-full bg-purple-400"></div>
+                                        ${skill}
+                                    </div>
+                                `).join('')}
                                     </div>
                                 </div>
                             </div>
                             
-                            <!-- Drivers and Challenges -->
-                            <div class="grid grid-cols-1 gap-6">
+                    <!-- Growth Drivers and Challenges -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
                                 <div class="stat-card p-6 rounded-2xl">
-                                    <h3 class="text-lg font-bold text-green-400 mb-4 flex items-center gap-2">
-                                        <i class="fas fa-rocket text-sm"></i>
+                            <h3 class="text-xl font-bold text-green-400 mb-4 flex items-center gap-2">
+                                <i class="fas fa-rocket text-lg"></i>
                                         Growth Drivers
                                     </h3>
                                     <div class="space-y-3">
                                         ${data.keyDrivers.map(driver => `
-                                            <div class="flex items-center gap-3 text-sm" style="color: var(--text-primary);">
+                                    <div class="flex items-center gap-3 text-sm p-3 rounded-lg" style="background: rgba(34, 197, 94, 0.1); color: var(--text-primary);">
                                                 <div class="w-2 h-2 rounded-full bg-green-400"></div>
                                                 ${driver}
                                             </div>
@@ -407,13 +696,13 @@
                                     </div>
                                 </div>
                                 <div class="stat-card p-6 rounded-2xl">
-                                    <h3 class="text-lg font-bold text-amber-400 mb-4 flex items-center gap-2">
-                                        <i class="fas fa-exclamation-triangle text-sm"></i>
+                            <h3 class="text-xl font-bold text-amber-400 mb-4 flex items-center gap-2">
+                                <i class="fas fa-exclamation-triangle text-lg"></i>
                                         Key Challenges
                                     </h3>
                                     <div class="space-y-3">
                                         ${data.challenges.map(challenge => `
-                                            <div class="flex items-center gap-3 text-sm" style="color: var(--text-primary);">
+                                    <div class="flex items-center gap-3 text-sm p-3 rounded-lg" style="background: rgba(245, 158, 11, 0.1); color: var(--text-primary);">
                                                 <div class="w-2 h-2 rounded-full bg-amber-400"></div>
                                                 ${challenge}
                                             </div>
@@ -421,36 +710,137 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- Timeline Overview -->
-                    <div class="space-y-6">
-                        <h3 class="text-3xl font-bold text-center mb-8" style="color: var(--text-primary);">Career Evolution Timeline</h3>
-                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            <div class="stat-card p-8 rounded-2xl relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-slate-600 to-slate-700 rounded-full opacity-20 transform translate-x-6 -translate-y-6"></div>
-                                <h4 class="font-bold text-xl mb-4 flex items-center gap-3" style="color: var(--text-primary);">
-                                    <i class="fas fa-history" style="color: var(--text-secondary);"></i>
-                                    Past
-                                </h4>
-                                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${data.past}</p>
+                    <!-- Enhanced Timeline Overview -->
+                    <div class="space-y-12">
+                        <div class="text-center">
+                            <h3 class="text-5xl font-bold mb-6" style="color: var(--text-primary);">
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 animate-pulse">🌟 Your Career Adventure Story 🌟</span>
+                            </h3>
+                            <p class="text-xl text-slate-300 mb-4">From the past to the future - see how this exciting field has grown!</p>
+                            <div class="flex justify-center items-center gap-4 mb-4">
+                                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center animate-bounce">
+                                    <i class="fas fa-star text-white text-sm"></i>
+                                </div>
+                                <div class="w-24 h-1 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full"></div>
+                                <div class="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center animate-bounce" style="animation-delay: 0.2s;">
+                                    <i class="fas fa-rocket text-white text-sm"></i>
+                        </div>
+                                <div class="w-24 h-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
+                                <div class="w-8 h-8 rounded-full bg-pink-500 flex items-center justify-center animate-bounce" style="animation-delay: 0.4s;">
+                                    <i class="fas fa-magic text-white text-sm"></i>
+                    </div>
                             </div>
-                            <div class="stat-card p-8 rounded-2xl relative overflow-hidden border-2 border-blue-500/30">
-                                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full opacity-20 transform translate-x-6 -translate-y-6"></div>
-                                <h4 class="font-bold text-xl text-blue-300 mb-4 flex items-center gap-3">
-                                    <i class="fas fa-clock text-blue-400"></i>
-                                    Present
-                                </h4>
-                                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${data.present}</p>
+                        </div>
+                        
+                        <!-- Enhanced Timeline with animations -->
+                        <div class="relative">
+                            <!-- Animated Timeline line -->
+                            <div class="absolute left-1/2 transform -translate-x-1/2 w-2 h-full bg-gradient-to-b from-slate-400 via-blue-500 to-purple-500 rounded-full shadow-lg">
+                                <div class="absolute inset-0 bg-gradient-to-b from-slate-400 via-blue-500 to-purple-500 rounded-full animate-pulse"></div>
                             </div>
-                            <div class="stat-card p-8 rounded-2xl relative overflow-hidden">
-                                <div class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-600 to-purple-700 rounded-full opacity-20 transform translate-x-6 -translate-y-6"></div>
-                                <h4 class="font-bold text-xl text-purple-300 mb-4 flex items-center gap-3">
-                                    <i class="fas fa-crystal-ball text-purple-400"></i>
-                                    Future
-                                </h4>
-                                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${data.future}</p>
+                            
+                            <div class="space-y-16">
+                                <!-- Past Section -->
+                                <div class="flex items-center animate-fade-in-up" style="animation-delay: 0.2s;">
+                                    <div class="w-1/2 pr-12 text-right">
+                                        <div class="stat-card p-10 rounded-3xl relative overflow-hidden group hover:scale-105 transition-all duration-500 cursor-pointer" style="background: linear-gradient(135deg, rgba(71, 85, 105, 0.15) 0%, rgba(51, 65, 85, 0.25) 100%); border: 2px solid rgba(71, 85, 105, 0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                                            <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-slate-500 to-slate-600 rounded-full opacity-20 transform translate-x-12 -translate-y-12 group-hover:scale-110 transition-transform duration-500"></div>
+                                            <div class="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-slate-400 to-slate-500 rounded-full opacity-10 transform -translate-x-6 translate-y-6 group-hover:scale-125 transition-transform duration-500"></div>
+                                            <div class="relative z-10">
+                                                <div class="flex items-center justify-end gap-4 mb-6">
+                                                    <h4 class="text-3xl font-bold text-slate-100 group-hover:text-white transition-colors duration-300">🏛️ The Story Begins</h4>
+                                                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-slate-500 to-slate-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                                        <i class="fas fa-book-open text-white text-xl"></i>
+                                                    </div>
+                                                </div>
+                                                <p class="text-lg leading-relaxed text-slate-200 group-hover:text-slate-100 transition-colors duration-300">${data.past}</p>
+                                                <div class="mt-6 flex flex-wrap justify-end gap-2">
+                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs text-slate-300">📚 Learning Phase</span>
+                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs text-slate-300">🔧 Basic Tools</span>
+                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs text-slate-300">💡 First Ideas</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full bg-slate-500 flex items-center justify-center relative z-10 shadow-lg group-hover:scale-125 transition-transform duration-300">
+                                        <div class="w-6 h-6 rounded-full bg-white animate-pulse"></div>
+                                    </div>
+                                    <div class="w-1/2 pl-12">
+                                        <div class="text-slate-300 font-bold text-xl mb-2">📖 The Foundation</div>
+                                        <div class="text-slate-400 text-sm">How it all started - the building blocks!</div>
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            <span class="px-2 py-1 bg-slate-700/50 rounded text-xs text-slate-300">Early Days</span>
+                                            <span class="px-2 py-1 bg-slate-700/50 rounded text-xs text-slate-300">Basic Concepts</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Present Section -->
+                                <div class="flex items-center animate-fade-in-up" style="animation-delay: 0.4s;">
+                                    <div class="w-1/2 pr-12 text-right">
+                                        <div class="text-blue-300 font-bold text-xl mb-2">🚀 Right Now!</div>
+                                        <div class="text-blue-400 text-sm">What's super cool today</div>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center relative z-10 shadow-lg group-hover:scale-125 transition-transform duration-300 animate-pulse">
+                                        <div class="w-6 h-6 rounded-full bg-white"></div>
+                                    </div>
+                                    <div class="w-1/2 pl-12">
+                                        <div class="stat-card p-10 rounded-3xl relative overflow-hidden group hover:scale-105 transition-all duration-500 cursor-pointer" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.25) 100%); border: 2px solid rgba(59, 130, 246, 0.4); box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);">
+                                            <div class="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full opacity-20 transform -translate-x-12 -translate-y-12 group-hover:scale-110 transition-transform duration-500"></div>
+                                            <div class="absolute bottom-0 right-0 w-20 h-20 bg-gradient-to-tl from-blue-400 to-blue-500 rounded-full opacity-10 transform translate-x-6 translate-y-6 group-hover:scale-125 transition-transform duration-500"></div>
+                                            <div class="relative z-10">
+                                                <div class="flex items-center gap-4 mb-6">
+                                                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                                        <i class="fas fa-rocket text-white text-xl"></i>
+                                                    </div>
+                                                    <h4 class="text-3xl font-bold text-blue-100 group-hover:text-white transition-colors duration-300">⚡ Today's Action</h4>
+                                                </div>
+                                                <p class="text-lg leading-relaxed text-blue-200 group-hover:text-blue-100 transition-colors duration-300">${data.present}</p>
+                                                <div class="mt-6 flex flex-wrap justify-start gap-2">
+                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs text-blue-200">🔥 Hot Trends</span>
+                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs text-blue-200">💻 Cool Tech</span>
+                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs text-blue-200">🌟 Amazing Jobs</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Future Section -->
+                                <div class="flex items-center animate-fade-in-up" style="animation-delay: 0.6s;">
+                                    <div class="w-1/2 pr-12 text-right">
+                                        <div class="stat-card p-10 rounded-3xl relative overflow-hidden group hover:scale-105 transition-all duration-500 cursor-pointer" style="background: linear-gradient(135deg, rgba(147, 51, 234, 0.15) 0%, rgba(126, 34, 206, 0.25) 100%); border: 2px solid rgba(147, 51, 234, 0.4); box-shadow: 0 10px 30px rgba(147, 51, 234, 0.2);">
+                                            <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full opacity-20 transform translate-x-12 -translate-y-12 group-hover:scale-110 transition-transform duration-500"></div>
+                                            <div class="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-purple-400 to-purple-500 rounded-full opacity-10 transform -translate-x-6 translate-y-6 group-hover:scale-125 transition-transform duration-500"></div>
+                                            <div class="relative z-10">
+                                                <div class="flex items-center justify-end gap-4 mb-6">
+                                                    <h4 class="text-3xl font-bold text-purple-100 group-hover:text-white transition-colors duration-300">🔮 Future Magic</h4>
+                                                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                                        <i class="fas fa-magic text-white text-xl"></i>
+                                                    </div>
+                                                </div>
+                                                <p class="text-lg leading-relaxed text-purple-200 group-hover:text-purple-100 transition-colors duration-300">${data.future}</p>
+                                                <div class="mt-6 flex flex-wrap justify-end gap-2">
+                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs text-purple-200">🚀 Space Tech</span>
+                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs text-purple-200">🤖 AI Magic</span>
+                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs text-purple-200">✨ Amazing Jobs</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center relative z-10 shadow-lg group-hover:scale-125 transition-transform duration-300">
+                                        <div class="w-6 h-6 rounded-full bg-white animate-pulse"></div>
+                                    </div>
+                                    <div class="w-1/2 pl-12">
+                                        <div class="text-purple-300 font-bold text-xl mb-2">🔮 The Future</div>
+                                        <div class="text-purple-400 text-sm">Your amazing career adventure awaits!</div>
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            <span class="px-2 py-1 bg-purple-700/50 rounded text-xs text-purple-300">Coming Soon</span>
+                                            <span class="px-2 py-1 bg-purple-700/50 rounded text-xs text-purple-300">Dream Jobs</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -459,49 +849,138 @@
                 modalContent.innerHTML = contentHtml;
                 showSection('modal-content');
 
-                // Create the chart
-                const ctx = document.getElementById('growthChart').getContext('2d');
-                const gradient = ctx.createLinearGradient(0, 0, 0, 320);
-                gradient.addColorStop(0, 'rgba(99, 102, 241, 0.8)');
-                gradient.addColorStop(1, 'rgba(99, 102, 241, 0.1)');
+                // Create the enhanced growth trajectory chart
+                const growthCtx = document.getElementById('growthChart').getContext('2d');
                 
-                myChart = new Chart(ctx, {
+                // Create multiple gradients for enhanced visual appeal
+                const growthGradient = growthCtx.createLinearGradient(0, 0, 0, 384);
+                growthGradient.addColorStop(0, 'rgba(99, 102, 241, 0.9)');
+                growthGradient.addColorStop(0.5, 'rgba(99, 102, 241, 0.4)');
+                growthGradient.addColorStop(1, 'rgba(99, 102, 241, 0.05)');
+                
+                const trendGradient = growthCtx.createLinearGradient(0, 0, 0, 384);
+                trendGradient.addColorStop(0, 'rgba(147, 51, 234, 0.8)');
+                trendGradient.addColorStop(0.5, 'rgba(147, 51, 234, 0.3)');
+                trendGradient.addColorStop(1, 'rgba(147, 51, 234, 0.05)');
+                
+                // Generate trend data based on growth scores
+                const trendData = data.growthScores.map(score => score + (Math.random() - 0.5) * 10);
+                
+                const growthChart = new Chart(growthCtx, {
                     type: 'line',
                     data: {
-                        labels: ['Past', 'Present', 'Future'],
+                        labels: ['2020', '2021', '2022', '2023', '2024'],
                         datasets: [{
                             label: 'Growth Score',
                             data: data.growthScores,
                             borderColor: '#6366f1',
-                            backgroundColor: gradient,
+                            backgroundColor: growthGradient,
                             fill: true,
                             tension: 0.4,
-                            pointRadius: 8,
+                            pointRadius: 0,
+                            pointHoverRadius: 15,
                             pointBackgroundColor: '#6366f1',
                             pointBorderColor: '#ffffff',
-                            pointBorderWidth: 3,
+                            pointBorderWidth: 4,
+                            borderWidth: 5,
+                            pointHoverBackgroundColor: '#6366f1',
+                            pointHoverBorderColor: '#ffffff',
+                            pointHoverBorderWidth: 3,
+                            spanGaps: false,
+                            segment: {
+                                borderColor: function(ctx) {
+                                    const value = ctx.p1.parsed.y;
+                                    if (value > 80) return '#10b981';
+                                    if (value > 60) return '#f59e0b';
+                                    return '#ef4444';
+                                }
+                            }
+                        }, {
+                            label: 'Market Trend',
+                            data: trendData,
+                            borderColor: '#9333ea',
+                            backgroundColor: trendGradient,
+                            fill: false,
+                            tension: 0.3,
+                            pointRadius: 0,
                             pointHoverRadius: 12,
-                            borderWidth: 4
+                            pointBackgroundColor: '#9333ea',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 3,
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            pointHoverBackgroundColor: '#9333ea',
+                            pointHoverBorderColor: '#ffffff',
+                            pointHoverBorderWidth: 2
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeInOutQuart',
+                            delay: (context) => {
+                                return context.dataIndex * 200;
+                            }
+                        },
                         plugins: {
-                            legend: { display: false },
+                            legend: { 
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    color: '#e2e8f0',
+                                    font: { size: 14, weight: '500' },
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
                             tooltip: {
-                                backgroundColor: '#1e293b',
+                                backgroundColor: 'rgba(15, 23, 42, 0.95)',
                                 titleColor: '#ffffff',
                                 bodyColor: '#e2e8f0',
                                 borderColor: '#6366f1',
                                 borderWidth: 2,
-                                cornerRadius: 12,
-                                padding: 16,
+                                cornerRadius: 16,
+                                padding: 20,
                                 titleFont: { size: 16, weight: 'bold' },
                                 bodyFont: { size: 14 },
+                                displayColors: true,
                                 callbacks: {
+                                    title: function(context) {
+                                        return `Year ${context[0].label}`;
+                                    },
                                     label: function(context) {
-                                        return `Growth Score: ${context.raw}%`;
+                                        const datasetLabel = context.dataset.label;
+                                        const value = context.raw;
+                                        let status = '';
+                                        if (datasetLabel === 'Growth Score') {
+                                            if (value > 80) status = '🚀 Excellent';
+                                            else if (value > 60) status = '📈 Good';
+                                            else status = '⚠️ Needs Attention';
+                                        }
+                                        return `${datasetLabel}: ${value}% ${status}`;
+                                    },
+                                    afterBody: function(context) {
+                                        const year = context[0].label;
+                                        const growthScore = context[0].raw;
+                                        let insights = [];
+                                        
+                                        if (year === '2024') {
+                                            insights.push('📊 Current year projection');
+                                        }
+                                        if (growthScore > 85) {
+                                            insights.push('🎯 High growth potential');
+                                        }
+                                        if (context.length > 1) {
+                                            const trend = context[1].raw;
+                                            if (trend > growthScore) {
+                                                insights.push('📈 Market trend is positive');
+                                            }
+                                        }
+                                        
+                                        return insights.length > 0 ? insights : ['📋 Standard growth pattern'];
                                     }
                                 }
                             }
@@ -510,29 +989,57 @@
                             y: {
                                 beginAtZero: true,
                                 max: 100,
-                                grid: { color: '#475569', drawBorder: false },
+                                grid: { 
+                                    color: 'rgba(71, 85, 105, 0.3)',
+                                    drawBorder: false,
+                                    lineWidth: 1
+                                },
                                 ticks: { 
                                     color: '#94a3b8',
                                     font: { size: 12, weight: '500' },
                                     callback: function(value) {
                                         return value + '%';
-                                    }
+                                    },
+                                    padding: 10
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Growth Percentage',
+                                    color: '#e2e8f0',
+                                    font: { size: 14, weight: '600' }
                                 }
                             },
                             x: {
                                 grid: { display: false },
                                 ticks: { 
                                     color: '#94a3b8',
-                                    font: { size: 12, weight: '500' }
+                                    font: { size: 12, weight: '500' },
+                                    padding: 10
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Timeline (Years)',
+                                    color: '#e2e8f0',
+                                    font: { size: 14, weight: '600' }
                                 }
                             }
                         },
                         interaction: {
                             intersect: false,
                             mode: 'index'
+                        },
+                        elements: {
+                            point: {
+                                hoverBackgroundColor: '#ffffff',
+                                hoverBorderColor: '#6366f1',
+                                hoverBorderWidth: 3
+                            }
                         }
                     }
                 });
+
+                // Store chart for cleanup
+                myChart = growthChart;
 
             } catch (error) {
                 console.error("Error generating career data:", error);
@@ -589,4 +1096,5 @@
     </script>
     </div>
 </body>
+</html>
 </html>
