@@ -26,7 +26,8 @@ Students can upload their marksheets for automatic percentage calculation throug
 - CSS
 - JavaScript
 - Bootstrap
-- Machine Learning
+- AI/ML
+- NLP Techniques
 - OCR Technology
 
 ## 📌 Project Objective
