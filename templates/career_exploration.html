@@ -235,6 +235,7 @@
                 opacity: .8;
             }
         }
+        
     </style>
 </head>
 <body>
@@ -749,16 +750,16 @@
                                             <div class="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-slate-400 to-slate-500 rounded-full opacity-10 transform -translate-x-6 translate-y-6 group-hover:scale-125 transition-transform duration-500"></div>
                                             <div class="relative z-10">
                                                 <div class="flex items-center justify-end gap-4 mb-6">
-                                                    <h4 class="text-3xl font-bold text-slate-100 group-hover:text-white transition-colors duration-300">🏛️ The Story Begins</h4>
+                                                    <h4 class="text-3xl font-bold group-hover:text-white transition-colors duration-300" style="color: var(--text-primary);">🏛️ The Story Begins</h4>
                                                     <div class="w-16 h-16 rounded-full bg-gradient-to-br from-slate-500 to-slate-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
                                                         <i class="fas fa-book-open text-white text-xl"></i>
                                                     </div>
                                                 </div>
-                                                <p class="text-lg leading-relaxed text-slate-200 group-hover:text-slate-100 transition-colors duration-300">${data.past}</p>
+                                                <p class="text-lg leading-relaxed group-hover:text-slate-100 transition-colors duration-300" style="color: var(--text-secondary);">${data.past}</p>
                                                 <div class="mt-6 flex flex-wrap justify-end gap-2">
-                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs text-slate-300">📚 Learning Phase</span>
-                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs text-slate-300">🔧 Basic Tools</span>
-                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs text-slate-300">💡 First Ideas</span>
+                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs" style="color: var(--text-primary);">📚 Learning Phase</span>
+                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs" style="color: var(--text-primary);">🔧 Basic Tools</span>
+                                                    <span class="px-3 py-1 bg-slate-600/30 rounded-full text-xs" style="color: var(--text-primary);">💡 First Ideas</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -767,11 +768,11 @@
                                         <div class="w-6 h-6 rounded-full bg-white animate-pulse"></div>
                                     </div>
                                     <div class="w-1/2 pl-12">
-                                        <div class="text-slate-300 font-bold text-xl mb-2">📖 The Foundation</div>
-                                        <div class="text-slate-400 text-sm">How it all started - the building blocks!</div>
+                                        <div class="font-bold text-xl mb-2" style="color: var(--text-primary);">📖 The Foundation</div>
+                                        <div class="text-sm" style="color: var(--text-secondary);">How it all started - the building blocks!</div>
                                         <div class="mt-3 flex flex-wrap gap-2">
-                                            <span class="px-2 py-1 bg-slate-700/50 rounded text-xs text-slate-300">Early Days</span>
-                                            <span class="px-2 py-1 bg-slate-700/50 rounded text-xs text-slate-300">Basic Concepts</span>
+                                            <span class="px-2 py-1 bg-slate-700/50 rounded text-xs" style="color: var(--text-primary);">Early Days</span>
+                                            <span class="px-2 py-1 bg-slate-700/50 rounded text-xs" style="color: var(--text-primary);">Basic Concepts</span>
                                         </div>
                                     </div>
                                 </div>
@@ -779,8 +780,8 @@
                                 <!-- Present Section -->
                                 <div class="flex items-center animate-fade-in-up" style="animation-delay: 0.4s;">
                                     <div class="w-1/2 pr-12 text-right">
-                                        <div class="text-blue-300 font-bold text-xl mb-2">🚀 Right Now!</div>
-                                        <div class="text-blue-400 text-sm">What's super cool today</div>
+                                        <div class="font-bold text-xl mb-2" style="color: var(--text-primary);">🚀 Right Now!</div>
+                                        <div class="text-sm" style="color: var(--text-secondary);">What's super cool today</div>
                                     </div>
                                     <div class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center relative z-10 shadow-lg group-hover:scale-125 transition-transform duration-300 animate-pulse">
                                         <div class="w-6 h-6 rounded-full bg-white"></div>
@@ -794,13 +795,13 @@
                                                     <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
                                                         <i class="fas fa-rocket text-white text-xl"></i>
                                                     </div>
-                                                    <h4 class="text-3xl font-bold text-blue-100 group-hover:text-white transition-colors duration-300">⚡ Today's Action</h4>
+                                                    <h4 class="text-3xl font-bold group-hover:text-white transition-colors duration-300" style="color: var(--text-primary);">⚡ Today's Action</h4>
                                                 </div>
-                                                <p class="text-lg leading-relaxed text-blue-200 group-hover:text-blue-100 transition-colors duration-300">${data.present}</p>
+                                                <p class="text-lg leading-relaxed group-hover:text-blue-100 transition-colors duration-300" style="color: var(--text-secondary);">${data.present}</p>
                                                 <div class="mt-6 flex flex-wrap justify-start gap-2">
-                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs text-blue-200">🔥 Hot Trends</span>
-                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs text-blue-200">💻 Cool Tech</span>
-                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs text-blue-200">🌟 Amazing Jobs</span>
+                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs" style="color: var(--text-primary);">🔥 Hot Trends</span>
+                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs" style="color: var(--text-primary);">💻 Cool Tech</span>
+                                                    <span class="px-3 py-1 bg-blue-600/30 rounded-full text-xs" style="color: var(--text-primary);">🌟 Amazing Jobs</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -815,16 +816,16 @@
                                             <div class="absolute bottom-0 left-0 w-20 h-20 bg-gradient-to-tr from-purple-400 to-purple-500 rounded-full opacity-10 transform -translate-x-6 translate-y-6 group-hover:scale-125 transition-transform duration-500"></div>
                                             <div class="relative z-10">
                                                 <div class="flex items-center justify-end gap-4 mb-6">
-                                                    <h4 class="text-3xl font-bold text-purple-100 group-hover:text-white transition-colors duration-300">🔮 Future Magic</h4>
+                                                    <h4 class="text-3xl font-bold group-hover:text-white transition-colors duration-300" style="color: var(--text-primary);">🔮 Future Magic</h4>
                                                     <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
                                                         <i class="fas fa-magic text-white text-xl"></i>
                                                     </div>
                                                 </div>
-                                                <p class="text-lg leading-relaxed text-purple-200 group-hover:text-purple-100 transition-colors duration-300">${data.future}</p>
+                                                <p class="text-lg leading-relaxed group-hover:text-purple-100 transition-colors duration-300" style="color: var(--text-secondary);">${data.future}</p>
                                                 <div class="mt-6 flex flex-wrap justify-end gap-2">
-                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs text-purple-200">🚀 Space Tech</span>
-                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs text-purple-200">🤖 AI Magic</span>
-                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs text-purple-200">✨ Amazing Jobs</span>
+                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs" style="color: var(--text-primary);">🚀 Space Tech</span>
+                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs" style="color: var(--text-primary);">🤖 AI Magic</span>
+                                                    <span class="px-3 py-1 bg-purple-600/30 rounded-full text-xs" style="color: var(--text-primary);">✨ Amazing Jobs</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -833,11 +834,11 @@
                                         <div class="w-6 h-6 rounded-full bg-white animate-pulse"></div>
                                     </div>
                                     <div class="w-1/2 pl-12">
-                                        <div class="text-purple-300 font-bold text-xl mb-2">🔮 The Future</div>
-                                        <div class="text-purple-400 text-sm">Your amazing career adventure awaits!</div>
+                                        <div class="font-bold text-xl mb-2" style="color: var(--text-primary);">🔮 The Future</div>
+                                        <div class="text-sm" style="color: var(--text-secondary);">Your amazing career adventure awaits!</div>
                                         <div class="mt-3 flex flex-wrap gap-2">
-                                            <span class="px-2 py-1 bg-purple-700/50 rounded text-xs text-purple-300">Coming Soon</span>
-                                            <span class="px-2 py-1 bg-purple-700/50 rounded text-xs text-purple-300">Dream Jobs</span>
+                                            <span class="px-2 py-1 bg-purple-700/50 rounded text-xs" style="color: var(--text-primary);">Coming Soon</span>
+                                            <span class="px-2 py-1 bg-purple-700/50 rounded text-xs" style="color: var(--text-primary);">Dream Jobs</span>
                                         </div>
                                     </div>
                                 </div>

@@ -718,14 +718,86 @@
 
                     // Profile Management
                     function loadProfile() {
-                        const profile = JSON.parse(localStorage.getItem('eduadvisor_profile'));
-                        if (!profile || !profile.name || !profile.email) {
-                            document.getElementById('profile-modal').classList.remove('hidden');
-                        } else {
-                            document.getElementById('profile-modal').classList.add('hidden');
-                            displayProfile(profile);
-                            loadUserStats();
-                        }
+                        const userId = {{ user_id|tojson }};
+                        const profileKey = `eduadvisor_profile_${userId}`;
+                        
+                        // First, try to load from database
+                        fetch('/api/get_profile')
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success && data.profile) {
+                                    // Load profile from database
+                                    const dbProfile = data.profile;
+                                    localStorage.setItem(profileKey, JSON.stringify(dbProfile));
+                                    displayProfile(dbProfile);
+                                    document.getElementById('profile-modal').classList.add('hidden');
+                                    loadUserStats();
+                                } else {
+                                    // No database profile, check localStorage
+                                    const localProfile = JSON.parse(localStorage.getItem(profileKey));
+                                    
+                                    if (!localProfile || !localProfile.name || !localProfile.email) {
+                                        // Initialize with session data if available
+                                        const sessionProfile = {
+                                            name: {{ user_name|tojson }},
+                                            email: {{ user_email|tojson }},
+                                            phone: '',
+                                            image: 'https://via.placeholder.com/80x80/667eea/ffffff?text=U',
+                                            joinDate: new Date().toISOString(),
+                                            assessments: 0,
+                                            skillScore: 0,
+                                            progress: 0
+                                        };
+                                        
+                                        // If we have session data, use it and save to localStorage
+                                        if (sessionProfile.name && sessionProfile.email) {
+                                            localStorage.setItem(profileKey, JSON.stringify(sessionProfile));
+                                            displayProfile(sessionProfile);
+                                            document.getElementById('profile-modal').classList.add('hidden');
+                                            loadUserStats();
+                                        } else {
+                                            document.getElementById('profile-modal').classList.remove('hidden');
+                                        }
+                                    } else {
+                                        document.getElementById('profile-modal').classList.add('hidden');
+                                        displayProfile(localProfile);
+                                        loadUserStats();
+                                    }
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error loading profile from database:', error);
+                                // Fallback to localStorage
+                                const localProfile = JSON.parse(localStorage.getItem(profileKey));
+                                
+                                if (!localProfile || !localProfile.name || !localProfile.email) {
+                                    // Initialize with session data if available
+                                    const sessionProfile = {
+                                        name: {{ user_name|tojson }},
+                                        email: {{ user_email|tojson }},
+                                        phone: '',
+                                        image: 'https://via.placeholder.com/80x80/667eea/ffffff?text=U',
+                                        joinDate: new Date().toISOString(),
+                                        assessments: 0,
+                                        skillScore: 0,
+                                        progress: 0
+                                    };
+                                    
+                                    // If we have session data, use it and save to localStorage
+                                    if (sessionProfile.name && sessionProfile.email) {
+                                        localStorage.setItem(profileKey, JSON.stringify(sessionProfile));
+                                        displayProfile(sessionProfile);
+                                        document.getElementById('profile-modal').classList.add('hidden');
+                                        loadUserStats();
+                                    } else {
+                                        document.getElementById('profile-modal').classList.remove('hidden');
+                                    }
+                                } else {
+                                    document.getElementById('profile-modal').classList.add('hidden');
+                                    displayProfile(localProfile);
+                                    loadUserStats();
+                                }
+                            });
                     }
 
                     function displayProfile(profile) {
@@ -739,6 +811,9 @@
                     }
 
                     function saveProfile() {
+                        const userId = {{ user_id|tojson }};
+                        const profileKey = `eduadvisor_profile_${userId}`;
+                        
                         const name = document.getElementById('name-input').value.trim();
                         const email = document.getElementById('email-input').value.trim();
                         const phone = document.getElementById('phone-input').value.trim();
@@ -765,14 +840,38 @@
                             progress: Math.floor(Math.random() * 40) + 50
                         };
 
-                        localStorage.setItem('eduadvisor_profile', JSON.stringify(profile));
+                        // Save to localStorage first
+                        localStorage.setItem(profileKey, JSON.stringify(profile));
+                        
+                        // Save to database
+                        fetch('/api/save_profile', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(profile)
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                console.log('Profile saved to database successfully');
+                            } else {
+                                console.error('Failed to save profile to database:', data.message);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error saving profile to database:', error);
+                        });
+
                         displayProfile(profile);
                         document.getElementById('profile-modal').classList.add('hidden');
                         loadUserStats();
                     }
 
                     function editProfile() {
-                        const profile = JSON.parse(localStorage.getItem('eduadvisor_profile'));
+                        const userId = {{ user_id|tojson }};
+                        const profileKey = `eduadvisor_profile_${userId}`;
+                        const profile = JSON.parse(localStorage.getItem(profileKey));
                         if (profile) {
                             document.getElementById('edit-name-input').value = profile.name;
                             document.getElementById('edit-email-input').value = profile.email;
@@ -787,6 +886,9 @@
                     }
 
                     function updateProfile() {
+                        const userId = {{ user_id|tojson }};
+                        const profileKey = `eduadvisor_profile_${userId}`;
+                        
                         const name = document.getElementById('edit-name-input').value.trim();
                         const email = document.getElementById('edit-email-input').value.trim();
                         const phone = document.getElementById('edit-phone-input').value.trim();
@@ -802,13 +904,35 @@
                             return;
                         }
 
-                        const profile = JSON.parse(localStorage.getItem('eduadvisor_profile'));
+                        const profile = JSON.parse(localStorage.getItem(profileKey));
                         profile.name = name;
                         profile.email = email;
                         profile.phone = phone;
                         profile.image = image;
 
-                        localStorage.setItem('eduadvisor_profile', JSON.stringify(profile));
+                        // Save to localStorage first
+                        localStorage.setItem(profileKey, JSON.stringify(profile));
+                        
+                        // Save to database
+                        fetch('/api/save_profile', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(profile)
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                console.log('Profile updated in database successfully');
+                            } else {
+                                console.error('Failed to update profile in database:', data.message);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error updating profile in database:', error);
+                        });
+
                         displayProfile(profile);
                         closeEditProfile();
                     }
@@ -819,11 +943,18 @@
                     }
 
                     function loadUserStats() {
-                        const profile = JSON.parse(localStorage.getItem('eduadvisor_profile'));
+                        const userId = {{ user_id|tojson }};
+                        const profileKey = `eduadvisor_profile_${userId}`;
+                        const profile = JSON.parse(localStorage.getItem(profileKey));
                         if (profile) {
-                            document.getElementById('courses-completed').textContent = profile.assessments;
-                            document.getElementById('skill-score').textContent = profile.skillScore;
-                            document.getElementById('progress-percent').textContent = profile.progress;
+                            // Check if these elements exist before trying to update them
+                            const coursesElement = document.getElementById('courses-completed');
+                            const skillElement = document.getElementById('skill-score');
+                            const progressElement = document.getElementById('progress-percent');
+                            
+                            if (coursesElement) coursesElement.textContent = profile.assessments;
+                            if (skillElement) skillElement.textContent = profile.skillScore;
+                            if (progressElement) progressElement.textContent = profile.progress;
                         }
                     }
 
@@ -986,8 +1117,17 @@
                     }
                     
 function clearUserData() {
-       
+        const userId = {{ user_id|tojson }};
+        const profileKey = `eduadvisor_profile_${userId}`;
+        
+        // Clear user-specific profile data
+        localStorage.removeItem(profileKey);
+        
+        // Clear theme data (keep global)
         localStorage.removeItem('eduadvisor_theme');
+        
+        // Clear any other user-specific data
+        // Note: We don't clear all localStorage as other users' data might be there
     }
 
     // Logout function
@@ -1073,7 +1213,9 @@ function clearUserData() {
                             }
                             // Don't allow closing profile modal with escape if no profile exists
                             else {
-                                const userName = JSON.parse(localStorage.getItem('eduadvisor_profile'))?.name;
+                                const userId = {{ user_id|tojson }};
+                                const profileKey = `eduadvisor_profile_${userId}`;
+                                const userName = JSON.parse(localStorage.getItem(profileKey))?.name;
                                 if (userName && !document.getElementById('profile-modal').classList.contains('hidden')) {
                                     document.getElementById('profile-modal').classList.add('hidden');
                                 }

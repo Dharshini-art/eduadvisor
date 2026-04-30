@@ -17,7 +17,7 @@ from flask import send_from_directory
 # --- Flask App and Database Setup ---
 app = Flask(__name__)
 # IMPORTANT: Use a secure, complex secret key in a production environment
-app.secret_key = 'your_secret_key_here_change_in_production'
+app.secret_key = os.environ.get('SECRET_KEY') or 'your_secret_key_here_change_in_production'
 
 CORS(app)
 # Database setup
@@ -28,6 +28,68 @@ def get_db_connection():
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row  # This allows accessing columns by name
     return conn
+
+def get_user_profile(user_id):
+    """Get user profile from database."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM user_profiles WHERE user_id = ?", (user_id,))
+    profile = cursor.fetchone()
+    conn.close()
+    return profile
+
+def save_user_profile(user_id, profile_data):
+    """Save user profile to database."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    try:
+        # Check if profile exists
+        cursor.execute("SELECT id FROM user_profiles WHERE user_id = ?", (user_id,))
+        existing_profile = cursor.fetchone()
+        
+        if existing_profile:
+            # Update existing profile
+            cursor.execute("""
+                UPDATE user_profiles 
+                SET full_name = ?, email = ?, phone = ?, profile_image = ?, 
+                    last_updated = CURRENT_TIMESTAMP, assessments = ?, 
+                    skill_score = ?, progress = ?
+                WHERE user_id = ?
+            """, (
+                profile_data.get('name', ''),
+                profile_data.get('email', ''),
+                profile_data.get('phone', ''),
+                profile_data.get('image', ''),
+                profile_data.get('assessments', 0),
+                profile_data.get('skillScore', 0),
+                profile_data.get('progress', 0),
+                user_id
+            ))
+        else:
+            # Insert new profile
+            cursor.execute("""
+                INSERT INTO user_profiles 
+                (user_id, full_name, email, phone, profile_image, assessments, skill_score, progress)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                user_id,
+                profile_data.get('name', ''),
+                profile_data.get('email', ''),
+                profile_data.get('phone', ''),
+                profile_data.get('image', ''),
+                profile_data.get('assessments', 0),
+                profile_data.get('skillScore', 0),
+                profile_data.get('progress', 0)
+            ))
+        
+        conn.commit()
+        return True
+    except Exception as e:
+        print(f"Error saving profile: {e}")
+        return False
+    finally:
+        conn.close()
 
 def init_db():
     """Initialize the database with user table"""
@@ -93,6 +155,24 @@ def init_db():
             academic_score REAL,
             skill_score REAL,
             timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+
+    # Create user_profiles table to store user profile information
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS user_profiles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL UNIQUE,
+            full_name TEXT,
+            email TEXT,
+            phone TEXT,
+            profile_image TEXT,
+            join_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            assessments INTEGER DEFAULT 0,
+            skill_score INTEGER DEFAULT 0,
+            progress INTEGER DEFAULT 0,
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
     ''')
@@ -4883,8 +4963,26 @@ def signup():
 @login_required
 def dashboard():
     """Renders the user dashboard with dynamic content."""
-    user_name = session.get('username', 'User') # Get username from session, default to 'User'
-    return render_template('dashboard_screen.html', user_name=user_name)
+    user_id = session.get('user_id')
+    user_name = session.get('username', 'User')
+    user_email = session.get('email', '')
+    
+    # Get user data from users table
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    user_data = cursor.fetchone()
+    conn.close()
+    
+    # Get user profile from user_profiles table
+    user_profile = get_user_profile(user_id)
+    
+    return render_template('dashboard_screen.html', 
+                         user_name=user_name, 
+                         user_id=user_id, 
+                         user_email=user_email,
+                         user_data=user_data,
+                         user_profile=user_profile)
 
 @app.route('/theme-test')
 def theme_test():
@@ -5353,6 +5451,42 @@ def logout():
     session.clear()
     flash('You have been logged out successfully', 'info')
     return redirect(url_for('login'))
+
+@app.route('/api/save_profile', methods=['POST'])
+@login_required
+def save_profile_api():
+    """API endpoint to save user profile to database."""
+    user_id = session.get('user_id')
+    profile_data = request.get_json()
+    
+    if save_user_profile(user_id, profile_data):
+        return jsonify({'success': True, 'message': 'Profile saved successfully'})
+    else:
+        return jsonify({'success': False, 'message': 'Failed to save profile'})
+
+@app.route('/api/get_profile')
+@login_required
+def get_profile_api():
+    """API endpoint to get user profile from database."""
+    user_id = session.get('user_id')
+    profile = get_user_profile(user_id)
+    
+    if profile:
+        return jsonify({
+            'success': True,
+            'profile': {
+                'name': profile['full_name'],
+                'email': profile['email'],
+                'phone': profile['phone'],
+                'image': profile['profile_image'],
+                'assessments': profile['assessments'],
+                'skillScore': profile['skill_score'],
+                'progress': profile['progress'],
+                'joinDate': profile['join_date']
+            }
+        })
+    else:
+        return jsonify({'success': False, 'message': 'No profile found'})
 
 # API endpoint for checking login status
 @app.route('/api/check_login')

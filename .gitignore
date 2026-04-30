@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Flask instance data
+instance/
+
+# Databases
+*.db
+
+# Node
+node_modules/
+
+# OS/Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Env/keys
+.env
+.env.*
+*.secret
+
+# Logs
+*.log
+
+# Build/Cache
+.cache/
+.dist/
+.build/
